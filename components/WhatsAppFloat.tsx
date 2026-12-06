@@ -2,6 +2,7 @@
 /* Floating "Chat on WhatsApp" button (every page except /admin) and the footer social icons.
    Number, message and links come from data/owner.ts via data/settings.ts. */
 import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 import { SETTINGS, whatsappTo } from "../data/settings";
 
 const WA = "M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z";
@@ -29,8 +30,40 @@ export function Socials({ className = "" }: { className?: string }) {
   );
 }
 
+/* Desktop: true when page content (text, a link, a picture, a video) is under the round buttons. */
+const MEDIA = "a,button,input,select,textarea,label,img,video,canvas,iframe,[role=img]";
+function under(x: number, y: number) {
+  const el = document.elementsFromPoint(x, y).find((e) => !e.closest(".wa-float, .mk-chat-fab"));
+  if (!el || el === document.documentElement || el === document.body) return false;
+  if (el.closest(MEDIA)) return true;
+  if (!el.textContent?.trim()) return false;
+  const r = document.createRange(); r.selectNodeContents(el);
+  return [...r.getClientRects()].some((b) => x >= b.left - 6 && x <= b.right + 6 && y >= b.top - 6 && y <= b.bottom + 6);
+}
+function useFloatGuard() {
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)"), root = document.documentElement;
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      if (!mq.matches) { root.removeAttribute("data-float-away"); return; }
+      const hit = [...document.querySelectorAll<HTMLElement>(".wa-float, .mk-chat-fab")].some((f) => {
+        const b = f.getBoundingClientRect(); if (!b.width) return false;
+        const xs = [b.left - 4, b.left + 6, b.left + b.width / 2, b.right - 6, b.right + 4], ys = [b.top - 4, b.top + 6, b.top + b.height / 2, b.bottom - 6, b.bottom + 4];
+        return xs.some((x) => ys.some((y) => under(x, y)));
+      });
+      root.toggleAttribute("data-float-away", hit);
+    };
+    const later = () => { if (!raf) raf = requestAnimationFrame(check); };
+    const id = window.setInterval(() => { if (!document.hidden) later(); }, 1000);
+    window.addEventListener("scroll", later, { passive: true }); window.addEventListener("resize", later); later();
+    return () => { window.clearInterval(id); cancelAnimationFrame(raf); window.removeEventListener("scroll", later); window.removeEventListener("resize", later); root.removeAttribute("data-float-away"); };
+  }, []);
+}
+
 export default function WhatsAppFloat() {
   const path = usePathname();
+  useFloatGuard();
   const href = whatsappTo(SETTINGS.whatsappMessage);
   /* Hidden on /admin, and on /start-project and /contact (they show WhatsApp already; the button covered form fields). */
   if (!href || /^\/(admin|start-project|contact)(\/|$)/.test(path || "")) return null;

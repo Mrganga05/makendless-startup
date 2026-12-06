@@ -163,7 +163,7 @@ export default function Hero({ cards, quote }: { cards: HeroCard[]; quote?: Hero
           <div className="hx-lock">
             {/* the three words are the three studios: the open card's word takes its colour */}
             <h1 id="hero-title" className="hx-h"><span><i className="hx-k0">Create.</i> </span><span><i className="hx-k1">Build.</i> <i className="hx-k2">Grow.</i></span></h1>
-            <p className="hx-who">Videos, websites and marketing for shops, creators, startups and online stores. <b>Fixed prices, done for you.</b></p>
+            <p className="hx-who">Videos that get watched. Websites that get enquiries. Ads that bring customers. <b>One team. Fixed prices. No surprises.</b></p>
             <div className="hx-cta">
               <Link href="/start-project" className="hx-b1">Start a project</Link>
               <a href="#work" className="hx-b2">See our work</a>

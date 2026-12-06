@@ -26,7 +26,9 @@ export function useDpr(max = 2) {
   const decline = useCallback(() => setDpr((d) => Math.max(floor.current, step(d - 0.25))), []);
   const incline = useCallback(() => setDpr((d) => Math.min(top.current, step(d + 0.25))), []);
   const fallback = useCallback(() => setDpr(floor.current), []);
-  return { dpr, decline, incline, fallback };
+  /* after a real freeze of the browser: plain 1x sharpness from now on */
+  const lowest = useCallback(() => { floor.current = 1; setDpr(1); }, []);
+  return { dpr, decline, incline, fallback, lowest };
 }
 
 /** Frame-rate bounds for <PerformanceMonitor>: only react to a real drop, not one slow frame. */

@@ -63,7 +63,7 @@ function useVideoTexture(src: string, still: string, play: boolean) {
   const vid = useRef<HTMLVideoElement | null>(null);
   useEffect(() => {
     const v = document.createElement("video");
-    v.muted = true; v.loop = true; v.playsInline = true; v.preload = "auto"; v.crossOrigin = "anonymous"; v.src = src;
+    v.muted = true; v.loop = true; v.playsInline = true; v.preload = "none"; v.crossOrigin = "anonymous"; /* the file loads on the first play */
     vid.current = v;
     const on = () => {
       if (tex.current !== still$) return;
@@ -73,7 +73,7 @@ function useVideoTexture(src: string, still: string, play: boolean) {
     v.addEventListener("playing", on);
     return () => { v.removeEventListener("playing", on); v.pause(); v.removeAttribute("src"); v.load(); if (tex.current !== still$) tex.current.dispose(); tex.current = still$; };
   }, [src, still$]);
-  useEffect(() => { const v = vid.current; if (!v) return; if (play) v.play().catch(() => {}); else v.pause(); }, [play, src]);
+  useEffect(() => { const v = vid.current; if (!v) return; if (play) { if (!v.getAttribute("src")) { v.preload = "auto"; v.src = src; } v.play().catch(() => {}); } else v.pause(); }, [play, src]);
   return { tex, vid };
 }
 
@@ -376,24 +376,27 @@ function Driver({ active, cap }: { active: boolean; cap: boolean }) {
   useEffect(() => {
     if (!active) return;
     let id = 0, last = 0, hold = 0;
+    holdUntil = performance.now() + 1500; /* the first frames after a pause are not a freeze */
+    const vis = () => { holdUntil = performance.now() + 1500; };
+    document.addEventListener("visibilitychange", vis);
     const scroll = () => { hold = holdUntil = performance.now() + 180; };
     const loop = (t: number) => {
       id = requestAnimationFrame(loop);
       if (t < hold || (cap && t - last < 30)) return;
-      last = t; advance(t);
+      last = t; advance(t / 1000); /* the 3D clock counts in seconds, requestAnimationFrame in milliseconds */
     };
     window.addEventListener("scroll", scroll, { passive: true }); window.addEventListener("touchmove", scroll, { passive: true });
     id = requestAnimationFrame(loop);
-    return () => { cancelAnimationFrame(id); window.removeEventListener("scroll", scroll); window.removeEventListener("touchmove", scroll); };
+    return () => { cancelAnimationFrame(id); document.removeEventListener("visibilitychange", vis); window.removeEventListener("scroll", scroll); window.removeEventListener("touchmove", scroll); };
   }, [active, cap, advance]);
   return null;
 }
 
-function Rig({ live, onReady, onSlow, cap }: { live: React.RefObject<Live>; onReady: () => void; onSlow?: () => void; cap: boolean }) {
+function Rig({ live, onReady, onSlow, onStall, cap }: { live: React.RefObject<Live>; onReady: () => void; onSlow?: () => void; onStall?: () => void; cap: boolean }) {
   const { camera, gl, scene } = useThree();
   const n = useRef(0);
   /* a device that cannot keep up even at the lowest sharpness gets the still pictures instead (checked every 2 s, after warm-up) */
-  const watch = useRef({ t0: 0, frames: 0, bad: 0, gap: false });
+  const watch = useRef({ t0: 0, frames: 0, bad: 0, gap: false, stalls: 0 });
   const warm = useRef(new Set<THREE.Texture>());
   useFrame((_, dt) => {
     const l = live.current!;
@@ -407,7 +410,9 @@ function Rig({ live, onReady, onSlow, cap }: { live: React.RefObject<Live>; onRe
     const w = watch.current, now = performance.now();
     if (n.current < 200 || !onSlow) return;
     if (!w.t0) { w.t0 = now; w.frames = 0; return; }
-    w.frames++; if (dt > 0.5 || document.hidden || now < holdUntil + 400) w.gap = true; /* paused for a scroll or a hidden tab: this window does not count */
+    w.frames++; if (dt > 0.5 || document.hidden || now < holdUntil + 400) w.gap = true;
+    /* the whole browser stopped drawing for a moment (graphics chip overloaded): first time sharpness drops to 1x, second time the still pictures take over */
+    if (dt > 0.7 && !document.hidden && now > holdUntil + 400) { w.stalls++; if (w.stalls === 1) onStall?.(); else { w.stalls = -1e9; onSlow(); } } /* paused for a scroll or a hidden tab: this window does not count */
     if (now - w.t0 < 2000) return;
     const fps = (w.frames * 1000) / (now - w.t0);
     if (!w.gap) w.bad = fps < (cap ? 18 : 24) ? w.bad + 1 : 0;
@@ -418,13 +423,13 @@ function Rig({ live, onReady, onSlow, cap }: { live: React.RefObject<Live>; onRe
 }
 
 export default function Scene3D({ live, play, active, compact, onReady, onSlow }: Props & { onSlow?: () => void }) {
-  const { dpr, decline, incline, fallback } = useDpr(1.75);
+  const { dpr, decline, incline, fallback, lowest } = useDpr(1.5);
   /* the scene graph is built once; everything that moves reads the `live` ref */
   return (
     <Canvas camera={{ position: [0, 0.35, 10], fov: 24, near: 1, far: 40 }} dpr={dpr} frameloop="never" gl={GL} style={{ position: "absolute", inset: 0 }}>
       <Driver active={active} cap={compact} />
       <PerformanceMonitor bounds={compact ? () => [18, 28] : fpsBounds} flipflops={4} onDecline={decline} onIncline={incline} onFallback={fallback} />
-      <Rig live={live} onReady={onReady} onSlow={onSlow} cap={compact} />
+      <Rig live={live} onReady={onReady} onSlow={onSlow} onStall={lowest} cap={compact} />
       <ambientLight intensity={0.5} />
       <directionalLight position={[2, 5, 6]} intensity={1.9} color="#f6f8ff" />
       <directionalLight position={[-3, 8, 2]} intensity={1.1} color="#d9d4ff" />

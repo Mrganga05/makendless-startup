@@ -224,3 +224,5 @@ html:has(.hx:not([data-away])) .wa-float { padding: 0; justify-content: center; 
 @media (min-width: 1024px) and (max-width: 1199px) {
   .hx .stu-gate .stu-svc { display: none; } .hx .stu-name { white-space: normal; font-size: .9rem; line-height: 1.25; } .hx .stu-cta-label { font-size: .8rem; }
 }
+/* Satoshi is narrower than the old face: on phones the heading block keeps a comfortable width for the two buttons and the lines under it */
+@media (max-width: 639px) { .hx-lock { min-width: min(21rem, calc(100vw - 2.5rem)); } .hx .stu-verb { font-size: min(16.5cqi, 1.15rem); } }

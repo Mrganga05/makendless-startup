@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Figtree, Kalam, Syne } from "next/font/google";
+import { Kalam } from "next/font/google";
 import "./globals.css";
 import Nav from "../components/Nav";
 import Footer from "../components/Footer";
@@ -13,9 +13,7 @@ import ContentBoot from "../components/ContentBoot";
 import { loadContent } from "../lib/content";
 import { structuredData } from "../lib/schema";
 
-const syne = Syne({ subsets: ["latin"], variable: "--font-syne", display: "swap", adjustFontFallback: false });
-/* used only inside the home hero */
-const figtree = Figtree({ subsets: ["latin", "latin-ext"], variable: "--font-fig", display: "swap" });
+/* Satoshi (all text) comes from Fontshare, see <head> below; Kalam only writes the handwritten sticky notes */
 const kalam = Kalam({ subsets: ["latin"], weight: "400", variable: "--font-kalam", display: "swap" });
 
 export const metadata: Metadata = {
@@ -23,7 +21,7 @@ export const metadata: Metadata = {
   title: { default: HOME_TITLE, template: `%s | ${SITE_NAME}` },
   description: HOME_DESCRIPTION,
   applicationName: SITE_NAME,
-  keywords: ["MAKENDLESS", "creative and technology studio India", "video editing", "website development", "WhatsApp automation", "AI Assistant", "fixed prices"],
+  keywords: ["MAKENDLESS", "video editing", "website development", "digital marketing", "WhatsApp automation", "AI Assistant", "fixed prices", "India"],
   alternates: { canonical: "/" },
   robots: { index: true, follow: true },
   openGraph: { type: "website", siteName: SITE_NAME, title: HOME_TITLE, description: HOME_DESCRIPTION, url: "/", locale: "en_IN" },
@@ -37,7 +35,12 @@ export const revalidate = 60;
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { c, s } = await loadContent();
   return (
-    <html lang="en" className={`${syne.variable} ${figtree.variable} ${kalam.variable}`}>
+    <html lang="en" className={kalam.variable}>
+      <head>
+        <link rel="preconnect" href="https://api.fontshare.com" />
+        <link rel="preconnect" href="https://cdn.fontshare.com" crossOrigin="" />
+        <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" />
+      </head>
       <body>
         <noscript><style>{`.rv-mask-up>.rv-inner,.kh-inner{transform:none!important}.rv-wipe-right,.rv-clip-down{clip-path:none!important}.rv-scale-in,.rv-fade{opacity:1!important;transform:none!important}`}</style></noscript>
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-white focus:px-5 focus:py-3 focus:font-bold focus:text-black">Skip to content</a>

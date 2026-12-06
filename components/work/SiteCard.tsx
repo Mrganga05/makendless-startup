@@ -14,13 +14,13 @@ export default function SiteCard({ site, priority = false }: { site: Site; prior
         <span className="site-live"><span className="site-live-dot" />Live</span>
         <span className="site-laptop">
           <span className="site-screen">
-            <Image src={site.desktop} alt="" fill priority={priority} sizes={SIZES} className="site-shot" />
+            <Image src={site.desktop} alt={`${site.name} website on a laptop: ${site.text}`} fill priority={priority} sizes={SIZES} className="site-shot" />
           </span>
           <span className="site-base" />
         </span>
         <span className="site-phone">
           <span className="site-phone-screen">
-            <Image src={site.mobile} alt="" fill sizes={PHONE_SIZES} className="site-shot-m" />
+            <Image src={site.mobile} alt={`${site.name} website on a phone`} fill sizes={PHONE_SIZES} className="site-shot-m" />
           </span>
         </span>
       </a>

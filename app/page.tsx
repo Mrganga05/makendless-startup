@@ -21,10 +21,10 @@ export default async function Home() {
       <SelectedWork />
       <Solutions />
       {/* Services and prices live on /create and /build only. */}
-      <ReferSection />
       {/* Hidden until the first testimonial is added (data/work.ts REVIEWS or /admin). */}
       <Testimonials />
       <ProcessFaq />
+      <ReferSection />
       <FinalCta />
     </>
   );
