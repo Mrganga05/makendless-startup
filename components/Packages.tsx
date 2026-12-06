@@ -11,6 +11,8 @@ import { useSelection } from "./pricing/state";
 import ReferEarn from "./pricing/ReferEarn";
 import { openChat } from "./ChatWidget";
 import { Reveal, useInView } from "./ui";
+import ServiceScene from "./home/ServiceScenes";
+import { hasScene } from "./home/serviceIds";
 
 const HEADLINE = [["Services", "and"], ["prices"]];
 const KICKER: Record<StudioKey, string> = { create: "What we edit", build: "What we build" };
@@ -52,6 +54,7 @@ function Panel({ s, onBack }: { s: Service; onBack: () => void }) {
       </div>
       <h3 className="svc-panel-title">{s.name}</h3>
       <p className="svc-panel-line">{s.line}</p>
+      {hasScene(s.id) && <div className="sw-open" aria-hidden="true"><ServiceScene id={s.id} /></div>}
       {s.id === "ai-assistants" && <TryAssistant className="mt-4" />}
 
       <h4 className="svc-h4 !mt-5">Options</h4>

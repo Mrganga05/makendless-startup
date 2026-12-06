@@ -16,16 +16,16 @@ export function EGlyph({ className = "", mono = false }: EProps) {
   );
 }
 
-/** Full wordmark: MAK·E·ND LESS with both Es drawn as the studio glyph; "LESS" keeps the prism gradient. */
-export function Wordmark({ className = "", mono = false }: EProps) {
+/** The MAKENDLESS logo: the mark (a browser window, an M with a play button, a growth arrow) and the name, from the owner's logo files
+    in public/brand. Sized in em; the navy version shows on light backgrounds (app/styles/brand.css). */
+export function Wordmark({ className = "", tagline = false }: EProps & { tagline?: boolean }) {
   return (
-    <span className={`inline-flex items-baseline whitespace-nowrap font-extrabold tracking-[0.18em] ${className}`} aria-label="MAKENDLESS" role="img">
-      <span aria-hidden="true">MAK</span>
-      <span className="sr-only">E</span><EGlyph mono={mono} className="mr-[0.18em]" />
-      <span aria-hidden="true">ND</span>
-      <span aria-hidden="true" className={mono ? "" : "prism-text"}>L</span>
-      <span className="sr-only">E</span><EGlyph mono={mono} className="mr-[0.18em]" />
-      <span aria-hidden="true" className={mono ? "" : "prism-text"}>SS</span>
+    <span className={`mk-logo ${className}`} role="img" aria-label="MAKENDLESS">
+      <span className="mk-mark"><img className="mk-l" src="/brand/mark.webp" width={314} height={192} alt="" /><img className="mk-d" src="/brand/mark-dark.webp" width={314} height={192} alt="" /></span>
+      <span className="mk-text">
+        <span className="mk-word"><img className="mk-l" src="/brand/word.webp" width={903} height={80} alt="" /><img className="mk-d" src="/brand/word-dark.webp" width={903} height={80} alt="" /></span>
+        {tagline && <span className="mk-tag" aria-hidden="true">CREATE <b>→</b> BUILD <b>→</b> GROW</span>}
+      </span>
     </span>
   );
 }

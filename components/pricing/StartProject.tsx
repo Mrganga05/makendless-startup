@@ -104,8 +104,9 @@ export default function StartProject() {
             <h2 id="sp-sel" className="svc-h2">Your selection</h2>
             <Link href={editHref} className="for-link text-sm">Edit selection</Link>
           </div>
-          {!ready ? <p className="mt-3 text-muted-dark">Loading…</p> : est.count === 0 ? (
-            <div className="mt-3">
+          {/* before the saved selection is read, the empty state already holds its place (hidden), so nothing below jumps */}
+          {!ready || est.count === 0 ? (
+            <div className={`mt-3 ${ready ? "" : "invisible"}`} aria-hidden={ready ? undefined : true}>
               <p className="text-muted-dark">You haven&apos;t selected any services yet. Choose how you&apos;d like to start:</p>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <Link href="/studios" className="for-btn for-btn-primary">Pick services and see prices</Link>

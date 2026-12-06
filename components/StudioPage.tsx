@@ -1,5 +1,8 @@
 import Link from "next/link";
-import { GROW_PRICING, GROW_STATUS, studios, type StudioId, type StudioKey } from "../data/pricing";
+import { GROW_PRICING, GROW_STATUS, cardPriceText, servicesOf, startingFrom, studios, type StudioId, type StudioKey } from "../data/pricing";
+import { inr } from "../lib/pricing";
+import { hasScene } from "./home/serviceIds";
+import ServiceWork from "./home/ServiceWork";
 import { processFor } from "../data/process";
 import { BuildWorld, CreateWorld, GrowWorld } from "./studios/Worlds";
 import Packages from "./Packages";
@@ -53,7 +56,7 @@ export default function StudioPage({ id }: { id: StudioId }) {
               <p className={`text-sm font-extrabold tracking-[0.35em] ${L.text}`}>{s.verb}</p>
               {beta && <BetaBadge />}
             </div>
-            <KineticHeading as="h1" text={s.name} className="mt-3 text-[clamp(2.4rem,9vw,5.2rem)] font-extrabold leading-[0.98] tracking-tight" />
+            <KineticHeading as="h1" text={s.name} className="mt-3 text-[clamp(2.4rem,9vw,5.2rem)] font-extrabold leading-[0.98] tracking-tight lg:text-[min(4.6vw,4.2rem)]" />
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#c3c8de]">{s.lead || s.tagline}</p>
             {beta && (
               <p className="mt-5 max-w-xl rounded-2xl border border-grow/40 bg-grow/10 p-4 text-[15px] leading-relaxed text-light">
@@ -73,6 +76,11 @@ export default function StudioPage({ id }: { id: StudioId }) {
           </Reveal>
         </div>
       </section>
+
+      {/* WHAT YOU SEND, WHAT YOU GET — every service of this studio with its real work (or a marked example) */}
+      <ServiceWork studio={id} items={(beta
+        ? planned.map((c) => ({ id: c.id, name: c.title, line: c.price ?? "", from: undefined as string | undefined }))
+        : servicesOf(id as StudioKey).map((x) => ({ id: x.id, name: x.name, line: x.line, from: (x.id === "website-care" ? cardPriceText(x) : `Starting from ${inr(startingFrom(x))}`) as string | undefined }))).filter((x) => hasScene(x.id))} />
 
       {/* SERVICES — CREATE / BUILD: "Services and prices", the selector for this studio only */}
       {!beta && <PricingRegion><Packages studio={id as StudioKey} /></PricingRegion>}

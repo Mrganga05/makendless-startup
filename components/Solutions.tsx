@@ -3,46 +3,25 @@
    pick a customer type, the stage wipes to that customer's scene and the recommended services change. */
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { solutions, type SolutionService } from "../data/solutions";
+import { solutions } from "../data/solutions";
 import { studios } from "../data/studios";
-import { Arrow, BetaBadge, ButtonLink, DemoCaption, Eyebrow, Reveal, useInView, useReducedMotion, useTabs } from "./ui";
+import { Arrow, ButtonLink, Reveal, useInView, useReducedMotion, useTabs } from "./ui";
 import { combos, COMBOS_ENABLED, serviceTitle } from "../data/pricing";
 import { inr } from "../lib/pricing";
 /* Audience -> combo pack line (Part 5): shown only while combo packs are switched on. */
 const PACK_ID: Record<string, string> = { creator: "creator", local: "local-business", startup: "launch", store: "growth" };
 const pack = (id: string) => combos.find((c) => c.id === PACK_ID[id]);
-import Scene from "./solutions/Scenes";
+import Scene from "./home/MadeScenes";
 
 const studioOf = (id: string) => studios.find((s) => s.id === id)!;
 const DOT: Record<string, string> = { create: "bg-create", build: "bg-build", grow: "bg-grow" };
 const SCENE_ALT: Record<string, string> = {
-  creator: "Illustration: a long recording on a timeline being cut into three captioned vertical shorts.",
-  local: "Illustration: a café website with a table booking widget and a promo video tile.",
-  startup: "Illustration: a product launch landing page with a waitlist form and a pitch-style promo video.",
-  store: "Illustration: an online shop product grid with a cart and a product video tile.",
+  creator: "A raw podcast recording and the three captioned reels we cut from it.",
+  local: "Example: a café booking website, a promo reel and a WhatsApp booking confirmation.",
+  startup: "Example: a pencil sketch becoming a launch page, with a motion graphics video next to it.",
+  store: "A real client website with its product catalogue on a laptop and a phone, and a sample enquiry.",
 };
 const WIPE_MS = 820;
-
-function ServiceLink({ sv, later, i }: { sv: SolutionService; later?: boolean; i: number }) {
-  const st = studioOf(sv.studio);
-  return (
-    <li style={{ ["--i" as string]: i }} className="flex">
-      <Link
-        href={sv.studio === "grow" ? st.href : `${st.href}#${sv.id}`}
-        className={`sol-svc group flex min-h-[7.25rem] w-full flex-col rounded-2xl p-4 xl:min-h-[11.5rem] ${later ? "border border-dashed border-violet/45 bg-white hover:border-violet" : "border border-line bg-paper hover:border-ink/40 hover:bg-white"}`}
-      >
-        <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-muted-dark">
-          <span className={`h-2 w-2 rounded-full ${DOT[sv.studio]}`} aria-hidden="true" />
-          {st.verb}
-          <span className="sr-only">: {st.name}.</span>
-          {later ? <BetaBadge tone="light" className="ml-auto" /> : <Arrow className="sol-svc-arrow ml-auto text-dark" />}
-        </span>
-        <span className="mt-3 block text-[17px] font-extrabold leading-tight text-dark">{serviceTitle(sv.id)}</span>
-        <span className="mt-1.5 block text-sm leading-snug text-muted-dark">{sv.note}</span>
-      </Link>
-    </li>
-  );
-}
 
 export default function Solutions() {
   const [idx, setIdx] = useState(0);
@@ -71,22 +50,21 @@ export default function Solutions() {
   const primary = studioOf(s.primary);
 
   return (
-    <section id="solutions" data-tone="light" data-sol={s.id} aria-labelledby="sol-title" className="sol-root relative overflow-hidden bg-white px-4 py-20 text-dark sm:px-6 md:py-28 lg:px-8 lg:py-32">
+    <section id="solutions" data-tone="light" data-sol={s.id} aria-labelledby="sol-title" className="sol-root relative overflow-hidden bg-white px-5 py-14 text-dark md:px-8 md:py-20">
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
           <div>
-            <Eyebrow tone="light">Solutions for you</Eyebrow>
-            <h2 ref={headRef} id="sol-title" aria-label="Made for what you're building." className={`sol-h2 mt-4 font-extrabold ${headIn ? "sol-in" : ""}`}>
+                        <h2 ref={headRef} id="sol-title" aria-label="Made for what you're building." className={`sol-h2 home-h2 ${headIn ? "sol-in" : ""}`}>
               <span aria-hidden="true"><span>Made for what</span></span>{" "}
               <span aria-hidden="true"><span className="sol-accent">you&apos;re building.</span></span>
             </h2>
           </div>
           <Reveal kind="fade" delay={0.2} className="max-w-sm lg:pb-2">
-            <p className="text-base leading-relaxed text-muted-dark md:text-lg">Pick the one closest to you. See what we would make for it, and which of our services fit.</p>
+            <p className="text-pretty text-base leading-relaxed text-muted-dark md:text-lg">Pick the one closest to you. See what we would make for it, and which of our services fit.</p>
           </Reveal>
         </div>
 
-        <div className="mt-10 grid gap-5 md:mt-14 lg:grid-cols-[17.5rem_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[19.5rem_minmax(0,1fr)] xl:gap-14">
+        <div className="mt-8 grid gap-5 md:mt-10 lg:grid-cols-[17.5rem_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[19.5rem_minmax(0,1fr)] xl:gap-14">
           {/* selector: segmented control on phones/tablets, editorial rail on desktop */}
           <div className="lg:sticky lg:top-28 lg:self-start">
             <div {...tabs.list("Customer type")} className="grid grid-cols-2 gap-1 rounded-2xl bg-paper-2 p-1 md:grid-cols-4 lg:block lg:rounded-none lg:bg-transparent lg:p-0">
@@ -113,7 +91,7 @@ export default function Solutions() {
             {/* visibility is measured on this unclipped wrapper: the Reveal below starts fully clipped, which hid the stage from the observer */}
             <div ref={stageRef} className={stageIn ? "" : "sol-paused"}>
             <Reveal kind="clip-down">
-              <div className="sol-stage aspect-square rounded-[1.5rem] sm:aspect-[4/3] md:rounded-[2rem] xl:aspect-[16/10]">
+              <div className="sol-stage aspect-[4/5] rounded-[1.25rem] sm:aspect-[4/3] md:rounded-[1.5rem] lg:aspect-[16/10]">
                 <div role="img" aria-label={SCENE_ALT[s.id]} className="absolute inset-0">
                   <div aria-hidden="true">
                     {out ? <div key={`o${out.key}`} className="sol-layer sol-layer-out" data-dir={out.dir}><Scene id={solutions[out.i].id} /></div> : null}
@@ -121,34 +99,30 @@ export default function Solutions() {
                     {out ? <div key={`e${out.key}`} className="sol-edge" data-dir={out.dir} /> : null}
                   </div>
                 </div>
-                <DemoCaption tone="light" studio={s.primary} className="absolute bottom-3 left-3 z-10 bg-white/85 md:bottom-4 md:left-4" />
+                
               </div>
             </Reveal>
             </div>
 
             {/* copy */}
-            <div key={`c${s.id}`} className="sol-swap mt-7 grid gap-x-12 gap-y-4 md:mt-9 md:grid-cols-2 md:items-start">
-              <h3 style={{ ["--i" as string]: 0 }} className="min-h-[2.2em] text-balance text-[26px] font-extrabold leading-[1.1] tracking-[-0.01em] sm:text-3xl xl:text-[34px]">{s.headline}</h3>
+            <div key={`c${s.id}`} className="sol-swap mt-6 grid gap-x-12 gap-y-5 md:mt-7 md:grid-cols-2 md:items-start">
+              <div style={{ ["--i" as string]: 0 }}>
+                <h3 className="text-balance text-[1.35rem] font-bold leading-[1.15] tracking-[-0.01em] xl:text-[1.65rem]">{s.headline}</h3>
+                <p className="mt-3 text-base leading-relaxed text-muted-dark">{s.blurb}</p>
+              </div>
               <div style={{ ["--i" as string]: 1 }}>
-                <p className="min-h-[6.5em] text-base leading-relaxed text-muted-dark sm:min-h-[4.9em] md:min-h-[6.5em] xl:min-h-[4.9em]">{s.blurb}</p>
-                <div className="mt-5 flex flex-wrap gap-3">
+                <div className="flex flex-wrap gap-3">
                   <ButtonLink href="/start-project" tone="light" className="max-[400px]:flex-1 max-[400px]:px-4">Start a Project</ButtonLink>
                   <ButtonLink href={primary.href} variant="secondary" tone="light" className="max-[400px]:flex-1 max-[400px]:px-4">Explore Services<span className="sr-only">: {primary.verb}, {primary.name}</span> <Arrow /></ButtonLink>
                 </div>
+                <ul key={`s${s.id}`} className="mf-links" aria-label={`Services for a ${s.label.toLowerCase()}`}>
+              {[...s.services, ...(s.later ? [s.later] : [])].map((sv) => (
+                <li key={sv.id}><Link href={sv.studio === "grow" ? "/grow" : `/${sv.studio}#${sv.id}`}><i className={DOT[sv.studio]} aria-hidden="true" />{serviceTitle(sv.id)}{sv.studio === "grow" ? <em>Beta</em> : null}</Link></li>
+              ))}
+              {COMBOS_ENABLED && pack(s.id) && <li><a href={`/studios#combo-${pack(s.id)!.id}`} className="mf-pack">{pack(s.id)!.name}: {inr(pack(s.id)!.price)}{pack(s.id)!.monthly ? "/month" : ""}</a></li>}
+            </ul>
               </div>
             </div>
-
-            {COMBOS_ENABLED && pack(s.id) && (
-              <p className="mt-5 text-[15px] font-bold"><a href={`/studios#combo-${pack(s.id)!.id}`} className="for-link">{pack(s.id)!.name}: {inr(pack(s.id)!.price)}{pack(s.id)!.monthly ? "/month" : ""}</a></p>
-            )}
-            {/* recommended services: every card opens that service on its studio page (/create#short-videos). Hidden for content creator and online store. */}
-            {s.id !== "store" && s.id !== "creator" && <div className="mt-10 border-t border-line pt-6 md:mt-12">
-              <p id="sol-svc-label" className="text-xs font-bold uppercase tracking-[0.3em] text-muted-dark">Recommended for a {s.label.toLowerCase()}</p>
-              <ul key={`s${s.id}`} aria-labelledby="sol-svc-label" className="sol-swap mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                {s.services.map((sv, i) => <ServiceLink key={sv.id} sv={sv} i={i} />)}
-                {s.later ? <ServiceLink sv={s.later} later i={s.services.length} /> : null}
-              </ul>
-            </div>}
           </div>
         </div>
       </div>
