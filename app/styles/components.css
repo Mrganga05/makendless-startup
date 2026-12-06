@@ -1,0 +1,51 @@
+/* One look for the shared parts on every page (owner's rules, 2026-12-06). Loaded last, so it wins over the older per-section styles.
+   Sizes and colours come only from app/styles/tokens.css. */
+
+/* ---- buttons: one size; primary = white pill, navy text (navy pill, white text on light sections); secondary = clear pill, 1px cyan line ---- */
+.btn, .hx-cta a, .for-btn, .svc-bar-btn, .cta-btn-face, .mk-try-ai {
+  min-height: var(--btn-h); padding: 0 var(--btn-px); font-size: var(--btn-fs); font-weight: 600; letter-spacing: 0; line-height: 1; border-radius: 999px;
+}
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; white-space: nowrap; border: 1px solid transparent; transition: transform .2s ease, background-color .2s ease, border-color .2s ease, color .2s ease; }
+.btn:active, .for-btn:active, .svc-bar-btn:active { transform: scale(.97); }
+:is(.btn-primary, .hx-b1, .svc-bar-btn, .cta-btn-face) { background: var(--white); color: var(--navy-800); border: 1px solid transparent; box-shadow: none; }
+:is(.btn-primary.btn-light, .for-btn-primary, [data-tone="light"] .btn-primary:not(.btn-dark)) { background: var(--navy-700); color: var(--white); border: 1px solid transparent; }
+:is(.btn-secondary, .hx-b2) { background: transparent; color: var(--white); border: 1px solid var(--cyan); box-shadow: none; }
+:is(.btn-secondary.btn-light, .for-btn-secondary, .for-btn-ghost, .mk-try-ai, [data-tone="light"] .btn-secondary:not(.btn-dark)) { background: transparent; color: var(--navy-700); border: 1px solid var(--cyan-ink); box-shadow: none; }
+@media (hover: hover) {
+  :is(.btn-primary, .hx-b1, .svc-bar-btn):hover { background: color-mix(in srgb, var(--white) 82%, var(--cyan)); }
+  :is(.btn-primary.btn-light, .for-btn-primary, [data-tone="light"] .btn-primary:not(.btn-dark)):hover { background: var(--violet); }
+  :is(.btn-secondary, .hx-b2):hover { background: color-mix(in srgb, var(--cyan) 12%, transparent); }
+  :is(.btn-secondary.btn-light, .for-btn-secondary, .for-btn-ghost, .mk-try-ai):hover { background: color-mix(in srgb, var(--cyan) 10%, transparent); }
+}
+/* the final call to action keeps its arrow, at the same size as every other button; no extra glow */
+.cta-btn-glow { display: none; }
+.cta-btn-face { gap: .75rem; padding: 0 .3rem 0 var(--btn-px); }
+.cta-btn-arrow { width: 2.4rem; height: 2.4rem; background: var(--navy-800); color: var(--white); }
+
+/* ---- cards: 16px corners, a thin line on dark, the same inside spacing for text cards ---- */
+.stu-panel, .h3 .stu-panel { --r: var(--radius-card); }
+.stu-gate, .h3 .stu-gate, .hx .stu-gate, .hx .stu-item::before { border-radius: var(--radius-card); }
+.stu-gate:focus-visible { border-radius: calc(var(--radius-card) + 4px); }
+.mk-chat, .for-studio, .for-live, .for-doc, .for-summary, .for-fail, .for-hero-notice, .for-essentials-light, .pac-tabs, .pac-sheet, .pro-vig, .svc-card, .svc-bar-in, .svc-combo, .svc-refer-card,
+.svc-box, .svc-form, .svc-thanks, .svc-refer, .reel, .site-stage, .sw-open, .sol-stage { border-radius: var(--radius-card); }
+.svc-card, .svc-box, .svc-form, .svc-combo, .svc-refer-card, .svc-thanks, .for-summary, .for-live, .for-doc { padding: var(--pad-card); }
+.reel, .site-stage, .stu-panel, .mk-chat, .svc-refer { outline: 1px solid var(--line); outline-offset: -1px; }
+
+/* ---- pills and tags: one size ---- */
+.pill, .hx-tag, .hx-strip, .mf-tag, .stu-beta, .h3 .stu-beta, .hx .stu-beta, .svc-tag, .svc-badge, .reel-tag {
+  height: auto; font-size: var(--pill-fs); font-weight: 600; letter-spacing: .02em; line-height: 1.2; padding: var(--pill-py) var(--pill-px); border-radius: 999px;
+}
+/* the Beta tag belongs to GROW: lavender */
+.stu-beta, .h3 .stu-beta, .hx .stu-beta { background: var(--navy-700); color: var(--lavender); }
+
+/* ---- section labels: one size, cyan (the darker cyan on light sections), the same space above every heading ---- */
+.section-label, .cta-eyebrow { font-size: var(--label-fs); font-weight: 700; letter-spacing: var(--label-ls); text-transform: uppercase; color: var(--accent); margin: 0 0 var(--label-gap); }
+.section-label + *, .cta-eyebrow + * { margin-top: 0 !important; }
+
+/* ---- the same space between all sections (the hero and the final scene keep their own layout) ---- */
+main > section:not(:first-child):not(.cta):not(.hx) { padding-block: var(--section-y); }
+
+/* ---- studio cards on their studio gradients: light text on all three (GROW's gradient ends dark too) ---- */
+.stu-grow { --fg: var(--white); --sub: color-mix(in srgb, var(--white) 82%, transparent); --acc: var(--lavender); --acc-ink: var(--navy-800); --line: color-mix(in srgb, var(--white) 24%, transparent); }
+.stu-grow .stu-body { text-shadow: 0 1px 2px color-mix(in srgb, var(--navy-900) 35%, transparent); }
+.stu-grow .stu-cap > span { background: color-mix(in srgb, var(--navy-900) 45%, transparent); color: var(--white); }

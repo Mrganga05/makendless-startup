@@ -91,7 +91,7 @@ export default function Solutions() {
             {/* visibility is measured on this unclipped wrapper: the Reveal below starts fully clipped, which hid the stage from the observer */}
             <div ref={stageRef} className={stageIn ? "" : "sol-paused"}>
             <Reveal kind="clip-down">
-              <div className="sol-stage aspect-[4/5] rounded-[1.25rem] sm:aspect-[4/3] md:rounded-[1.5rem] lg:aspect-[16/10]">
+              <div className="sol-stage aspect-[4/5] rounded-2xl sm:aspect-[4/3] md:rounded-2xl lg:aspect-[16/10]">
                 <div role="img" aria-label={SCENE_ALT[s.id]} className="absolute inset-0">
                   <div aria-hidden="true">
                     {out ? <div key={`o${out.key}`} className="sol-layer sol-layer-out" data-dir={out.dir}><Scene id={solutions[out.i].id} /></div> : null}

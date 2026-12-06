@@ -1,0 +1,45 @@
+/* MAKENDLESS design tokens: the only colours and gradients the site uses (owner's list, 2026-12-06).
+   Every other colour in the CSS is one of these, a mix of two of them, or one of them made see-through. */
+:root {
+  --navy-900: #080B1A;   /* page background */
+  --navy-800: #0C1024;   /* sections / cards on dark */
+  --navy-700: #13172B;   /* raised cards, dark text on light */
+  --line: rgba(255,255,255,0.10); /* borders on dark */
+  --white: #F6F8FF;      /* text on dark */
+  --light-bg: #F6F7FC;   /* light sections */
+  --muted-dark: #A4AAC7; /* muted text on dark */
+  --muted-light: #5A6082;/* muted text on light */
+  --cyan: #22D3EE;       /* CREATE + primary accent */
+  --violet: #6F45F6;     /* BUILD + secondary accent */
+  --lavender: #C7A6FF;   /* GROW */
+
+  --grad-brand: linear-gradient(135deg, var(--cyan), var(--violet));
+  --grad-create: linear-gradient(160deg, #0F7391, var(--navy-800));
+  --grad-build: linear-gradient(160deg, var(--violet), #1C1250);
+  --grad-grow: linear-gradient(160deg, var(--lavender), #33206F);
+
+  /* the owner's two extra rules: WhatsApp keeps its own green; form messages keep red / green / amber (owner's choice, 2026-12-06) */
+  --whatsapp: #25D366;
+  --error: #C2183A;
+  --success: #0F6B4B;
+  --warning: #FFC857;
+
+  /* on light sections the accents are made darker from the same tokens so text stays readable (owner's choice, 2026-12-06) */
+  --cyan-ink: color-mix(in srgb, var(--cyan) 50%, var(--navy-700));
+  --lavender-ink: color-mix(in srgb, var(--lavender) 45%, var(--violet));
+  --line-light: color-mix(in srgb, var(--navy-700) 12%, var(--light-bg)); /* borders on light */
+
+  /* the accent a section uses for labels and highlights: cyan on dark, the darker cyan on light */
+  --accent: var(--cyan);
+  --accent-create: var(--cyan); --accent-build: var(--violet); --accent-grow: var(--lavender);
+
+  /* components (one size everywhere) */
+  --radius-card: 16px;
+  --pad-card: 1.5rem;
+  --btn-h: 3rem; --btn-px: 1.5rem; --btn-fs: 1rem;
+  --pill-fs: .75rem; --pill-py: .3rem; --pill-px: .7rem;
+  --label-fs: .75rem; --label-ls: .3em; --label-gap: 1rem;
+  --section-y: clamp(4rem, 8vw, 6.5rem);
+}
+[data-tone="light"] { --accent: var(--cyan-ink); --accent-create: var(--cyan-ink); --accent-grow: var(--lavender-ink); }
+[data-tone="dark"] { --accent: var(--cyan); --accent-create: var(--cyan); --accent-grow: var(--lavender); }

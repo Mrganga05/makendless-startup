@@ -12,6 +12,7 @@ import MetaPixel from "../components/MetaPixel";
 import ContentBoot from "../components/ContentBoot";
 import { loadContent } from "../lib/content";
 import { structuredData } from "../lib/schema";
+import { T, mixHex, rgbaOf } from "../lib/tokens";
 
 /* Satoshi (all text) comes from Fontshare, see <head> below; Kalam only writes the handwritten sticky notes */
 const kalam = Kalam({ subsets: ["latin"], weight: "400", variable: "--font-kalam", display: "swap" });
@@ -27,7 +28,7 @@ export const metadata: Metadata = {
   openGraph: { type: "website", siteName: SITE_NAME, title: HOME_TITLE, description: HOME_DESCRIPTION, url: "/", locale: "en_IN" },
   twitter: { card: "summary_large_image", title: HOME_TITLE, description: HOME_DESCRIPTION },
 };
-export const viewport: Viewport = { themeColor: "#0c1024", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: T.navy800, width: "device-width", initialScale: 1 };
 
 /* Website content (prices, FAQ, work, reviews) comes from the database: pages refresh at most every 60 s. */
 export const revalidate = 60;

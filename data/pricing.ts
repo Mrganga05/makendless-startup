@@ -1,3 +1,4 @@
+import { T, mixHex, rgbaOf } from "../lib/tokens";
 /*
  * THE ONE SOURCE OF TRUTH for the whole site: studios, services, options, prices, delivery times, extras,
  * free items, "what we need" lists, popular tags, combo packs and the words around them.
@@ -225,19 +226,19 @@ export const GROW_STATUS = "Beta - taking first clients";
 
 export const studios: Studio[] = [
   {
-    id: "create", verb: "CREATE", name: "Video Editing", href: "/create", accent: "#22d3ee",
+    id: "create", verb: "CREATE", name: "Video Editing", href: "/create", accent: T.cyan,
     tagline: "Short videos, long videos and motion graphics that hold attention.",
     lead: "Editing for people who publish: short videos, long videos and motion graphics, finished and exported for the platforms you post on.",
     inputs: ["Raw footage", "Brand assets", "References"],
   },
   {
-    id: "build", verb: "BUILD", name: "Websites & Technology", href: "/build", accent: "#8b5cf6", cardFrom: 4999,
+    id: "build", verb: "BUILD", name: "Websites & Technology", href: "/build", accent: T.violet, cardFrom: 4999,
     tagline: "Websites, automation, AI and apps built to do a job.",
     lead: "Technology built to do a job: business websites, workflow automation, AI Assistant, AI SaaS platforms, mobile apps and Website Care.",
     inputs: ["Content", "Branding", "Examples you like"],
   },
   {
-    id: "grow", verb: "GROW", name: "Digital Marketing", href: "/grow", accent: "#c7a6ff", beta: true,
+    id: "grow", verb: "GROW", name: "Digital Marketing", href: "/grow", accent: T.lavender, beta: true,
     tagline: "Ads, social media and local marketing for small businesses. Beta - taking first clients.",
     lead: "Meta & Google ads, social media and local marketing for small businesses in India.",
     planned: [

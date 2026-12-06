@@ -8,7 +8,8 @@ import { fpsBounds, useDpr } from "../perf";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { color } from "../../data/tokens";
-import { drawCell, drawEndCard, drawGlow, drawReel, drawSite } from "./frames";
+import { drawCell, drawEndCard, drawGlow, drawReel, drawSite, logoReady } from "./frames";
+import { T, mixHex, rgbaOf } from "../../lib/tokens";
 
 export interface CtaSceneProps { compact: boolean; active: boolean; onReady: () => void }
 type Live = { p: number; px: number; py: number; v: number };
@@ -16,7 +17,7 @@ type Live = { p: number; px: number; py: number; v: number };
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (a: number, b: number, v: number) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const FLOOR = -1;
-const CLIPS = [color.create, "#4fa8f2", color.build, "#a57cf8", color.grow];
+const CLIPS = [color.create, T.lavender, color.build, T.lavender, color.grow];
 
 /* Thin slab with rounded corners (same construction as the hero devices) */
 function slabGeo(w: number, h: number, d: number, r: number) {
@@ -37,7 +38,7 @@ function useTextures() {
     // redraw once the brand typeface is certainly available to canvas text
     let alive = true;
     const fam = getComputedStyle(document.body).fontFamily;
-    document.fonts.load(`800 40px ${fam}`, "MAKENDLESS").then(() => { if (alive) setFontTick(1); }).catch(() => {});
+    Promise.all([document.fonts.load(`800 40px ${fam}`, "MAKENDLESS"), logoReady()]).then(() => { if (alive) setFontTick(1); }).catch(() => {});
     return () => { alive = false; };
   }, []);
   const tex = useMemo(() => {
@@ -127,12 +128,13 @@ function FinalFrame({ live, end, glow, compact, y0 }: { live: React.RefObject<Li
   });
   return (
     <group ref={g} position={[0, y0, 0.3]} scale={compact ? 0.86 : 1}>
-      <mesh position={[0, 0, -0.5]}>
+      {/* the section already has its one soft glow: this halo stays off (owner rule: one glow per section) */}
+      <mesh position={[0, 0, -0.5]} visible={false}>
         <planeGeometry args={[9.6, 6]} />
         <meshBasicMaterial ref={halo} map={glow} transparent opacity={0.6} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
       </mesh>
-      <Slab w={2.78} h={1.64} d={0.09} r={0.08}><meshStandardMaterial color="#c9cde0" metalness={1} roughness={0.22} /></Slab>
-      <mesh position={[0, 0, 0.047]}><planeGeometry args={[2.66, 1.52]} /><meshBasicMaterial color="#03040a" toneMapped={false} /></mesh>
+      <Slab w={2.78} h={1.64} d={0.09} r={0.08}><meshStandardMaterial color={mixHex(T.mutedDark, T.white, 0.55)} metalness={1} roughness={0.22} /></Slab>
+      <mesh position={[0, 0, 0.047]}><planeGeometry args={[2.66, 1.52]} /><meshBasicMaterial color={T.navy900} toneMapped={false} /></mesh>
       <mesh position={[0, 0, 0.049]}><planeGeometry args={[2.6, 1.4625]} /><meshBasicMaterial map={end} toneMapped={false} /></mesh>
     </group>
   );
@@ -144,10 +146,10 @@ function Phone({ reel, compact }: { reel: THREE.Texture; compact: boolean }) {
   useFrame(({ clock }) => { if (g.current) g.current.rotation.y = (compact ? 0.42 : 0.5) + Math.sin(clock.elapsedTime * 0.45) * 0.05; });
   return (
     <group ref={g} position={[compact ? -1.5 : -3.25, FLOOR + (1.97 * s) / 2 + 0.01, compact ? 0.9 : 1]} scale={s}>
-      <Slab w={0.99} h={1.97} d={0.1} r={0.14}><meshStandardMaterial color="#9a9fb8" metalness={1} roughness={0.24} /></Slab>
-      <Slab w={0.93} h={1.91} d={0.02} r={0.115} position={[0, 0, 0.044]}><meshBasicMaterial color="#04050b" toneMapped={false} /></Slab>
+      <Slab w={0.99} h={1.97} d={0.1} r={0.14}><meshStandardMaterial color={T.mutedDark} metalness={1} roughness={0.24} /></Slab>
+      <Slab w={0.93} h={1.91} d={0.02} r={0.115} position={[0, 0, 0.044]}><meshBasicMaterial color={T.navy900} toneMapped={false} /></Slab>
       <mesh position={[0, 0, 0.056]}><planeGeometry args={[0.87, 1.807]} /><meshBasicMaterial map={reel} toneMapped={false} /></mesh>
-      <mesh position={[0.498, 0.42, 0]}><boxGeometry args={[0.014, 0.26, 0.04]} /><meshStandardMaterial color="#7d8299" metalness={1} roughness={0.3} /></mesh>
+      <mesh position={[0.498, 0.42, 0]}><boxGeometry args={[0.014, 0.26, 0.04]} /><meshStandardMaterial color={mixHex(T.navy900, T.mutedDark, 0.25)} metalness={1} roughness={0.3} /></mesh>
     </group>
   );
 }
@@ -159,14 +161,14 @@ function Laptop({ site, compact }: { site: THREE.Texture; compact: boolean }) {
   return (
     <group ref={g} position={[compact ? 1.42 : 3.3, FLOOR + 0.77 * s, compact ? 0.7 : 0.7]} scale={s}>
       <group rotation={[-0.14, 0, 0]}>
-        <Slab w={2.14} h={1.4} d={0.06} r={0.07}><meshStandardMaterial color="#b4b8ca" metalness={1} roughness={0.3} /></Slab>
-        <mesh position={[0, 0, 0.031]}><planeGeometry args={[2.08, 1.34]} /><meshBasicMaterial color="#05060d" toneMapped={false} /></mesh>
+        <Slab w={2.14} h={1.4} d={0.06} r={0.07}><meshStandardMaterial color={mixHex(T.mutedLight, T.white, 0.4)} metalness={1} roughness={0.3} /></Slab>
+        <mesh position={[0, 0, 0.031]}><planeGeometry args={[2.08, 1.34]} /><meshBasicMaterial color={T.navy900} toneMapped={false} /></mesh>
         <mesh position={[0, 0, 0.033]}><planeGeometry args={[2.0, 1.281]} /><meshBasicMaterial map={site} toneMapped={false} /></mesh>
       </group>
       <group position={[0, -0.73, 0.6]}>
-        <Slab w={2.14} h={1.32} d={0.07} r={0.08} rotation={[-Math.PI / 2, 0, 0]}><meshStandardMaterial color="#b4b8ca" metalness={1} roughness={0.32} /></Slab>
-        <mesh position={[0, 0.037, -0.14]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[1.86, 0.7]} /><meshStandardMaterial color="#1a1c2c" roughness={0.7} /></mesh>
-        <mesh position={[0, 0.037, 0.43]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[0.6, 0.28]} /><meshStandardMaterial color="#a2a6ba" metalness={0.8} roughness={0.25} /></mesh>
+        <Slab w={2.14} h={1.32} d={0.07} r={0.08} rotation={[-Math.PI / 2, 0, 0]}><meshStandardMaterial color={mixHex(T.mutedLight, T.white, 0.4)} metalness={1} roughness={0.32} /></Slab>
+        <mesh position={[0, 0.037, -0.14]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[1.86, 0.7]} /><meshStandardMaterial color={T.navy700} roughness={0.7} /></mesh>
+        <mesh position={[0, 0.037, 0.43]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[0.6, 0.28]} /><meshStandardMaterial color={mixHex(T.mutedLight, T.lightBg, 0.55)} metalness={0.8} roughness={0.25} /></mesh>
       </group>
     </group>
   );
@@ -188,7 +190,7 @@ function Timeline() {
           <meshStandardMaterial color={c.c} emissive={c.c} emissiveIntensity={0.28} roughness={0.5} metalness={0.1} />
         </mesh>
       ))}
-      <mesh position={[0, 0.05, 2.08]}><boxGeometry args={[0.03, 0.09, 1.2]} /><meshBasicMaterial color="#ffffff" toneMapped={false} /></mesh>
+      <mesh position={[0, 0.05, 2.08]}><boxGeometry args={[0.03, 0.09, 1.2]} /><meshBasicMaterial color={T.white} toneMapped={false} /></mesh>
     </group>
   );
 }
@@ -212,7 +214,7 @@ export default function CtaScene({ compact, active, onReady }: CtaSceneProps) {
       <PerformanceMonitor bounds={fpsBounds} flipflops={4} onDecline={decline} onIncline={incline} onFallback={fallback} />
       <Rig live={live} compact={compact} />
       <Environment resolution={compact ? 64 : 128} frames={1}>
-        <Lightformer form="rect" intensity={2.2} color="#ffffff" position={[0, 5, 4]} scale={[9, 3, 1]} />
+        <Lightformer form="rect" intensity={2.2} color={T.white} position={[0, 5, 4]} scale={[9, 3, 1]} />
         <Lightformer form="rect" intensity={3} color={color.build} position={[6, 1, 0]} rotation-y={-Math.PI / 2} scale={[5, 2, 1]} />
         <Lightformer form="rect" intensity={3} color={color.create} position={[-6, 0, 1]} rotation-y={Math.PI / 2} scale={[5, 2, 1]} />
         <Lightformer form="rect" intensity={0.6} color={color.surface} position={[0, -4, 0]} rotation-x={Math.PI / 2} scale={[10, 10, 1]} />
@@ -223,7 +225,7 @@ export default function CtaScene({ compact, active, onReady }: CtaSceneProps) {
       <Phone reel={tex.reel} compact={compact} />
       <Laptop site={tex.site} compact={compact} />
       {!compact && <Timeline />}
-      {!compact && <ContactShadows position={[0, FLOOR, 0]} opacity={0.6} scale={12} blur={2.4} far={3} resolution={256} color="#03040a" />}
+      {!compact && <ContactShadows position={[0, FLOOR, 0]} opacity={0.6} scale={12} blur={2.4} far={3} resolution={256} color={T.navy900} />}
     </Canvas>
   );
 }

@@ -10,11 +10,12 @@ import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei"
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { fpsBounds, useDpr } from "../perf";
+import { T, mixHex, rgbaOf } from "../../lib/tokens";
 
 export type Live = { focus: number; since: number; turned: number; dir: number; px: number; py: number; spin: number; scroll: number };
 type Props = { live: React.RefObject<Live>; play: boolean; active: boolean; compact: boolean; onReady: () => void };
 
-const ACC = ["#22d3ee", "#8b5cf6", "#c7a6ff"];
+const ACC = [T.cyan, T.violet, T.lavender];
 const GL = { antialias: true, alpha: true, powerPreference: "default" } as const;
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -119,7 +120,7 @@ function Column({ i, live, compact, children }: { i: number; live: React.RefObje
   const g = useRef<THREE.Group>(null), mv = useRef({ turned: -1, from: 0, to: i === 0 ? 0 : 1, p: i === 0 ? 0 : 1 }), born = useRef(0);
   const { size } = useThree();
   const dark = useRef<THREE.MeshBasicMaterial>(null);
-  const shade = useMemo(() => canvasTexture(128, 128, (c) => { const k = c.createRadialGradient(64, 64, 8, 64, 64, 64); k.addColorStop(0, "rgba(12,16,36,.62)"); k.addColorStop(0.5, "rgba(12,16,36,.28)"); k.addColorStop(1, "rgba(12,16,36,0)"); c.fillStyle = k; c.fillRect(0, 0, 128, 128); }), []);
+  const shade = useMemo(() => canvasTexture(128, 128, (c) => { const k = c.createRadialGradient(64, 64, 8, 64, 64, 64); k.addColorStop(0, rgbaOf(T.navy800, 0.62)); k.addColorStop(0.5, rgbaOf(T.navy800, 0.28)); k.addColorStop(1, "transparent"); c.fillStyle = k; c.fillRect(0, 0, 128, 128); }), []);
   useFrame(({ clock }, rawDt) => {
     const m = g.current; if (!m) return;
     const l = live.current!, dt = Math.min(rawDt, 0.05), t = clock.elapsedTime, now = performance.now(), v = mv.current;
@@ -151,11 +152,11 @@ function PhoneBody({ tone }: { tone: string }) {
   return (
     <>
       <Slab w={1.34} h={2.72} d={0.15} r={0.21}><meshStandardMaterial color={tone} metalness={1} roughness={0.22} /></Slab>
-      <Slab w={1.27} h={2.65} d={0.02} r={0.185} position={[0, 0, 0.07]}><meshPhysicalMaterial color="#04050b" roughness={0.06} clearcoat={1} metalness={0.3} /></Slab>
-      <Slab w={0.5} h={0.52} d={0.06} r={0.12} position={[-0.34, 0.98, -0.085]}><meshStandardMaterial color="#5b607c" metalness={1} roughness={0.3} /></Slab>
-      {[[-0.45, 1.09], [-0.23, 1.09], [-0.45, 0.87]].map(([x, y], k) => <mesh key={k} position={[x, y, -0.12]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.085, 0.085, 0.04, 24]} /><meshStandardMaterial color="#05060d" metalness={0.8} roughness={0.12} /></mesh>)}
-      {([[0.676, 0.5, 0.36], [-0.676, 0.62, 0.2], [-0.676, 0.3, 0.28]] as const).map(([x, y, h], k) => <mesh key={k} position={[x, y, 0]}><boxGeometry args={[0.02, h, 0.055]} /><meshStandardMaterial color="#7d8299" metalness={1} roughness={0.3} /></mesh>)}
-      <Slab w={0.34} h={0.092} d={0.006} r={0.045} position={[0, 1.2, 0.089]}><meshBasicMaterial color="#000" /></Slab>
+      <Slab w={1.27} h={2.65} d={0.02} r={0.185} position={[0, 0, 0.07]}><meshPhysicalMaterial color={T.navy900} roughness={0.06} clearcoat={1} metalness={0.3} /></Slab>
+      <Slab w={0.5} h={0.52} d={0.06} r={0.12} position={[-0.34, 0.98, -0.085]}><meshStandardMaterial color={T.mutedLight} metalness={1} roughness={0.3} /></Slab>
+      {[[-0.45, 1.09], [-0.23, 1.09], [-0.45, 0.87]].map(([x, y], k) => <mesh key={k} position={[x, y, -0.12]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.085, 0.085, 0.04, 24]} /><meshStandardMaterial color={T.navy900} metalness={0.8} roughness={0.12} /></mesh>)}
+      {([[0.676, 0.5, 0.36], [-0.676, 0.62, 0.2], [-0.676, 0.3, 0.28]] as const).map(([x, y, h], k) => <mesh key={k} position={[x, y, 0]}><boxGeometry args={[0.02, h, 0.055]} /><meshStandardMaterial color={mixHex(T.navy900, T.mutedDark, 0.25)} metalness={1} roughness={0.3} /></mesh>)}
+      <Slab w={0.34} h={0.092} d={0.006} r={0.045} position={[0, 1.2, 0.089]}><meshBasicMaterial color={T.navy900} /></Slab>
     </>
   );
 }
@@ -169,7 +170,7 @@ function Film({ compact }: { compact: boolean }) {
     Promise.all([0, 1, 2, 3, 4, 5, 6].map((i) => image(`/home/edit-${i}.webp`))).then((ims) => {
       if (dead) return;
       redraw(tex, (g) => {
-        g.fillStyle = "#0a0c1c"; g.fillRect(0, 0, 1050, 256);
+        g.fillStyle = T.navy900; g.fillRect(0, 0, 1050, 256);
         ims.forEach((im, i) => cover(g, im, i * 150 + 7, 38, 136, 180, 8));
         g.globalCompositeOperation = "destination-out";
         for (let x = 6; x < 1050; x += 25) { g.beginPath(); g.roundRect(x, 11, 14, 16, 4); g.roundRect(x, 229, 14, 16, 4); g.fill(); }
@@ -183,7 +184,7 @@ function Film({ compact }: { compact: boolean }) {
   return (
     <group rotation={[0.25, 0, -0.13]} position={[0, -0.86, 0]} scale={compact ? 0.74 : 0.88}>
       <mesh geometry={geo}><meshBasicMaterial map={tex} alphaTest={0.4} side={THREE.FrontSide} toneMapped={false} /></mesh>
-      <mesh geometry={geo}><meshBasicMaterial map={tex} color="#5d6488" alphaTest={0.4} side={THREE.BackSide} toneMapped={false} /></mesh>
+      <mesh geometry={geo}><meshBasicMaterial map={tex} color={T.mutedLight} alphaTest={0.4} side={THREE.BackSide} toneMapped={false} /></mesh>
     </group>
   );
 }
@@ -205,10 +206,10 @@ function Create({ live, play, compact }: { live: React.RefObject<Live>; play: bo
   });
   return (
     <Column i={0} live={live} compact={compact}>
-      <PhoneBody tone="#9a9fb8" />
+      <PhoneBody tone={T.mutedDark} />
       <mesh position={[0, 0, 0.085]} material={mat}><planeGeometry args={[1.2, 2.58]} /></mesh>
       <Film compact={compact} />
-      <group ref={icon}><mesh geometry={tri}><meshStandardMaterial color="#22d3ee" metalness={0.15} roughness={0.22} emissive="#0a7f93" emissiveIntensity={0.5} /></mesh></group>
+      <group ref={icon}><mesh geometry={tri}><meshStandardMaterial color={T.cyan} metalness={0.15} roughness={0.22} emissive={mixHex(T.cyan, T.navy700, 0.5)} emissiveIntensity={0.5} /></mesh></group>
     </Column>
   );
 }
@@ -217,13 +218,13 @@ function Create({ live, play, compact }: { live: React.RefObject<Live>; play: bo
 const SITE = { big: "/work/site-sevenhills-desktop.webp", small: "/home/site-sevenhills.webp" };
 /* the blocks of the page: x, y, w, h on the screen (screen is 3.1 x 1.94 incl. the bar) */
 const BLOCKS: { p: [number, number]; s: [number, number]; c: string; from: [number, number, number, number] }[] = [
-  { p: [-0.02, 0.66], s: [2.78, 0.17], c: "#c7a6ff", from: [0.2, 1.3, 1.1, 0.5] },
-  { p: [-0.68, 0.22], s: [1.36, 0.46], c: "#8b5cf6", from: [-1.5, 0.75, 1.3, -0.6] },
-  { p: [0.82, 0.12], s: [1.06, 0.68], c: "#22d3ee", from: [1.6, 0.5, 1.2, 0.7] },
-  { p: [-1.02, -0.16], s: [0.66, 0.18], c: "#6f45f6", from: [-1.6, -0.35, 1.5, 0.4] },
-  { p: [-0.98, -0.64], s: [0.86, 0.42], c: "#a57cf8", from: [-1.2, -1.15, 1.4, -0.5] },
-  { p: [0, -0.64], s: [0.86, 0.42], c: "#4fa8f2", from: [0.1, -1.35, 1.7, 0.2] },
-  { p: [0.98, -0.64], s: [0.86, 0.42], c: "#c7a6ff", from: [1.5, -1.0, 1.3, 0.6] },
+  { p: [-0.02, 0.66], s: [2.78, 0.17], c: T.lavender, from: [0.2, 1.3, 1.1, 0.5] },
+  { p: [-0.68, 0.22], s: [1.36, 0.46], c: T.violet, from: [-1.5, 0.75, 1.3, -0.6] },
+  { p: [0.82, 0.12], s: [1.06, 0.68], c: T.cyan, from: [1.6, 0.5, 1.2, 0.7] },
+  { p: [-1.02, -0.16], s: [0.66, 0.18], c: T.violet, from: [-1.6, -0.35, 1.5, 0.4] },
+  { p: [-0.98, -0.64], s: [0.86, 0.42], c: T.lavender, from: [-1.2, -1.15, 1.4, -0.5] },
+  { p: [0, -0.64], s: [0.86, 0.42], c: T.lavender, from: [0.1, -1.35, 1.7, 0.2] },
+  { p: [0.98, -0.64], s: [0.86, 0.42], c: T.lavender, from: [1.5, -1.0, 1.3, 0.6] },
 ];
 function Blocks({ live }: { live: React.RefObject<Live> }) {
   const refs = useRef<(THREE.Mesh | null)[]>([]);
@@ -257,24 +258,24 @@ function Keys() {
     for (let r = 0; r < 5; r++) for (let c = 0; c < 13; c++) { o.position.set(-1.2 + c * 0.2, 0.36 - r * 0.18, 0); o.updateMatrix(); m.setMatrixAt(n++, o.matrix); }
     m.instanceMatrix.needsUpdate = true;
   }, []);
-  return <instancedMesh ref={ref} args={[geo, undefined, 65]} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.056, -0.3]}><meshStandardMaterial color="#1d2036" roughness={0.5} metalness={0.2} /></instancedMesh>;
+  return <instancedMesh ref={ref} args={[geo, undefined, 65]} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.056, -0.3]}><meshStandardMaterial color={T.navy700} roughness={0.5} metalness={0.2} /></instancedMesh>;
 }
 function Build({ live, compact }: { live: React.RefObject<Live>; compact: boolean }) {
   const site = useMemo(() => { const t = new THREE.TextureLoader().load(compact ? SITE.small : SITE.big); t.anisotropy = 8; return t; }, [compact]);
   const roll = useRef(0);
-  const W = 3.1, H = 1.78, mat = useScreen(W / H, 0.02, "#a98bff");
-  const wire = useMemo(() => canvasTexture(992, 570, (g) => { g.fillStyle = "#f6f7fc"; g.fillRect(0, 0, 992, 570); }), []);
+  const W = 3.1, H = 1.78, mat = useScreen(W / H, 0.02, T.lavender);
+  const wire = useMemo(() => canvasTexture(992, 570, (g) => { g.fillStyle = T.lightBg; g.fillRect(0, 0, 992, 570); }), []);
   const bar = useMemo(() => canvasTexture(1240, 65), []);
   useEffect(() => {
     U(mat).tB.value = wire;
     U(mat).gain.value = 1.22;
     const paint = () => redraw(bar, (g) => {
-      g.fillStyle = "#1a1d36"; g.fillRect(0, 0, 1240, 65);
-      ["#ff5f57", "#febc2e", "#28c840"].forEach((c, i) => { g.beginPath(); g.arc(36 + i * 34, 33, 11, 0, 7); g.fillStyle = c; g.fill(); });
-      pill(g, 160, 9, 560, 47, 14, "#0f1226"); g.fillStyle = "#e6e9f7"; g.font = `600 33px ${font("text")}`; g.textBaseline = "middle"; g.fillText("sevenhillsglobalpvtltd.com", 182, 35);
+      g.fillStyle = T.navy700; g.fillRect(0, 0, 1240, 65);
+      [T.error, T.warning, T.success].forEach((c, i) => { g.beginPath(); g.arc(36 + i * 34, 33, 11, 0, 7); g.fillStyle = c; g.fill(); });
+      pill(g, 160, 9, 560, 47, 14, T.navy800); g.fillStyle = mixHex(T.mutedDark, T.white, 0.2); g.font = `600 33px ${font("text")}`; g.textBaseline = "middle"; g.fillText("sevenhillsglobalpvtltd.com", 182, 35);
     });
     paint(); document.fonts?.ready.then(paint).catch(() => {});
-    image("/home/sk-web-a.svg").then((im) => redraw(wire, (g) => { g.fillStyle = "#f6f7fc"; g.fillRect(0, 0, 992, 570); g.globalAlpha = 0.55; g.drawImage(im, 0, 0, 992, 620); g.globalAlpha = 1; })).catch(() => {});
+    image("/home/sk-web-a.svg").then((im) => redraw(wire, (g) => { g.fillStyle = T.lightBg; g.fillRect(0, 0, 992, 570); g.globalAlpha = 0.55; g.drawImage(im, 0, 0, 992, 620); g.globalAlpha = 1; })).catch(() => {});
   }, [mat, wire, bar, H, W]);
   const cur = useRef<THREE.Mesh>(null);
   const arrow = useMemo(() => { const s = new THREE.Shape(); [[0, 0], [0, -0.42], [0.1, -0.33], [0.17, -0.48], [0.24, -0.45], [0.17, -0.3], [0.31, -0.29]].forEach(([x, y], k) => (k ? s.lineTo(x, y) : s.moveTo(x, y))); s.closePath(); return new THREE.ExtrudeGeometry(s, { depth: 0.05, bevelEnabled: true, bevelSize: 0.016, bevelThickness: 0.016, bevelSegments: 3 }); }, []);
@@ -290,18 +291,18 @@ function Build({ live, compact }: { live: React.RefObject<Live>; compact: boolea
   return (
     <Column i={1} live={live} compact={compact}>
       <group position={[0, 0.42, -0.1]} rotation={[-0.1, 0, 0]}>
-        <Slab w={3.28} h={2.12} d={0.08} r={0.11}><meshStandardMaterial color="#eef0f8" metalness={0.5} roughness={0.3} /></Slab>
-        <Slab w={3.2} h={2.04} d={0.012} r={0.085} position={[0, 0, 0.038]}><meshPhysicalMaterial color="#05060d" roughness={0.08} clearcoat={1} /></Slab>
+        <Slab w={3.28} h={2.12} d={0.08} r={0.11}><meshStandardMaterial color={T.white} metalness={0.5} roughness={0.3} /></Slab>
+        <Slab w={3.2} h={2.04} d={0.012} r={0.085} position={[0, 0, 0.038]}><meshPhysicalMaterial color={T.navy900} roughness={0.08} clearcoat={1} /></Slab>
         <mesh position={[0, 0.893, 0.048]}><planeGeometry args={[W, 0.162]} /><meshBasicMaterial map={bar} toneMapped={false} /></mesh>
         <mesh position={[0, -0.077, 0.048]} material={mat}><planeGeometry args={[W, H]} /></mesh>
         <Blocks live={live} />
-        <mesh ref={cur} geometry={arrow} scale={0.8}><meshStandardMaterial color="#ffffff" metalness={0.1} roughness={0.25} emissive="#8b5cf6" emissiveIntensity={0.15} /></mesh>
+        <mesh ref={cur} geometry={arrow} scale={0.8}><meshStandardMaterial color={T.white} metalness={0.1} roughness={0.25} emissive={T.violet} emissiveIntensity={0.15} /></mesh>
       </group>
       <group position={[0, -0.66, 0.98]} rotation={[0.1, 0, 0]}>
-        <Slab w={3.28} h={2.02} d={0.11} r={0.13} rotation={[-Math.PI / 2, 0, 0]}><meshStandardMaterial color="#f2f3fa" metalness={0.22} roughness={0.38} /></Slab>
-        <mesh position={[0, 0.057, -0.3]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[2.8, 0.96]} /><meshStandardMaterial color="#0d0f1e" roughness={0.8} /></mesh>
+        <Slab w={3.28} h={2.02} d={0.11} r={0.13} rotation={[-Math.PI / 2, 0, 0]}><meshStandardMaterial color={T.lightBg} metalness={0.22} roughness={0.38} /></Slab>
+        <mesh position={[0, 0.057, -0.3]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[2.8, 0.96]} /><meshStandardMaterial color={T.navy900} roughness={0.8} /></mesh>
         <Keys />
-        <mesh position={[0, 0.058, 0.6]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[1.0, 0.56]} /><meshStandardMaterial color="#dcdfec" metalness={0.3} roughness={0.35} /></mesh>
+        <mesh position={[0, 0.058, 0.6]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[1.0, 0.56]} /><meshStandardMaterial color={mixHex(T.mutedDark, T.lightBg, 0.3)} metalness={0.3} roughness={0.35} /></mesh>
       </group>
     </Column>
   );
@@ -309,33 +310,33 @@ function Build({ live, compact }: { live: React.RefObject<Live>; compact: boolea
 
 /* ---------- GROW (sample content, Beta) ---------- */
 function feed(g: CanvasRenderingContext2D, bowl?: HTMLImageElement, dosa?: HTMLImageElement) {
-  const S = font("syne"), T = font("text");
-  g.fillStyle = "#ffffff"; g.fillRect(0, 0, 480, 2080);
+  const S = font("syne"), TF = font("text");
+  g.fillStyle = T.white; g.fillRect(0, 0, 480, 2080);
   g.textBaseline = "middle";
-  const head = (y: number, name: string, sub: string, c: string) => { g.beginPath(); g.arc(52, y, 26, 0, 7); g.fillStyle = c; g.fill(); g.fillStyle = "#13172b"; g.font = `600 25px ${T}`; g.fillText(name, 92, y - 12); g.fillStyle = "#5a6082"; g.font = `500 21px ${T}`; g.fillText(sub, 92, y + 17); };
+  const head = (y: number, name: string, sub: string, c: string) => { g.beginPath(); g.arc(52, y, 26, 0, 7); g.fillStyle = c; g.fill(); g.fillStyle = T.navy700; g.font = `600 25px ${TF}`; g.fillText(name, 92, y - 12); g.fillStyle = T.mutedLight; g.font = `500 21px ${TF}`; g.fillText(sub, 92, y + 17); };
   for (let k = 0; k < 2; k++) {
     const o = k * 1040;
-    head(o + 118, "Your café", "Sample ad", "#e2703a");
-    if (bowl) cover(g, bowl, 0, o + 168, 480, 400); else pill(g, 0, o + 168, 480, 400, 0, "#e9d8c8");
-    g.fillStyle = "#13172b"; g.font = `700 31px ${S}`; g.fillText("Fresh bowls, today", 26, o + 612);
-    pill(g, 26, o + 648, 428, 66, 33, "#6f45f6"); g.fillStyle = "#fff"; g.font = `600 27px ${T}`; g.textAlign = "center"; g.fillText("Order on WhatsApp", 240, o + 682); g.textAlign = "left";
-    if (dosa) cover(g, dosa, 26, o + 760, 428, 210, 24); else pill(g, 26, o + 760, 428, 210, 24, "#d9c3a4");
-    pill(g, 46, o + 900, 236, 50, 25, "rgba(255,255,255,.95)"); g.fillStyle = "#13172b"; g.font = `600 23px ${T}`; g.fillText("Open till 11 pm", 72, o + 927);
+    head(o + 118, "Your café", "Sample ad", mixHex(T.warning, T.navy900, 0.75));
+    if (bowl) cover(g, bowl, 0, o + 168, 480, 400); else pill(g, 0, o + 168, 480, 400, 0, mixHex(T.navy900, T.lightBg, 0.1));
+    g.fillStyle = T.navy700; g.font = `700 31px ${S}`; g.fillText("Fresh bowls, today", 26, o + 612);
+    pill(g, 26, o + 648, 428, 66, 33, T.violet); g.fillStyle = T.white; g.font = `600 27px ${TF}`; g.textAlign = "center"; g.fillText("Order on WhatsApp", 240, o + 682); g.textAlign = "left";
+    if (dosa) cover(g, dosa, 26, o + 760, 428, 210, 24); else pill(g, 26, o + 760, 428, 210, 24, T.cyan);
+    pill(g, 46, o + 900, 236, 50, 25, rgbaOf(T.white, 0.95)); g.fillStyle = T.navy700; g.font = `600 23px ${TF}`; g.fillText("Open till 11 pm", 72, o + 927);
   }
 }
 function bubbleTexture(paint: (g: CanvasRenderingContext2D) => void) { const t = canvasTexture(400, 112, paint); t.colorSpace = THREE.SRGBColorSpace; return t; }
 function Grow({ live, compact }: { live: React.RefObject<Live>; compact: boolean }) {
   const A = 1.2 / 2.58, mat = useScreen(A, 0.062, ACC[2]);
   const feedT = useMemo(() => { const t = canvasTexture(480, 2080, (g) => feed(g)); t.wrapT = THREE.RepeatWrapping; return t; }, []);
-  const plan = useMemo(() => canvasTexture(480, 1032, (g) => { g.fillStyle = "#f6f7fc"; g.fillRect(0, 0, 480, 1032); }), []);
+  const plan = useMemo(() => canvasTexture(480, 1032, (g) => { g.fillStyle = T.lightBg; g.fillRect(0, 0, 480, 1032); }), []);
   const bubs = useMemo(() => [bubbleTexture(() => {}), bubbleTexture(() => {})], []);
   useEffect(() => {
     let dead = false;
     U(mat).tA.value = feedT; U(mat).tB.value = plan;
-    const paint = (b?: HTMLImageElement, d?: HTMLImageElement) => { if (dead) return; redraw(feedT, (g) => feed(g, b, d)); bubs.forEach((bub, i) => redraw(bub, (g) => { g.clearRect(0, 0, 400, 112); pill(g, 0, 0, 400, 112, 56, "#ffffff"); g.beginPath(); g.arc(58, 56, 22, 0, 7); g.fillStyle = i ? "#6f45f6" : "#25d366"; g.fill(); g.fillStyle = "#13172b"; g.font = `600 42px ${font("text")}`; g.textBaseline = "middle"; g.fillText(i ? "Table booked" : "New enquiry", 100, 58); })); };
+    const paint = (b?: HTMLImageElement, d?: HTMLImageElement) => { if (dead) return; redraw(feedT, (g) => feed(g, b, d)); bubs.forEach((bub, i) => redraw(bub, (g) => { g.clearRect(0, 0, 400, 112); pill(g, 0, 0, 400, 112, 56, T.white); g.beginPath(); g.arc(58, 56, 22, 0, 7); g.fillStyle = i ? T.violet : T.whatsapp; g.fill(); g.fillStyle = T.navy700; g.font = `600 42px ${font("text")}`; g.textBaseline = "middle"; g.fillText(i ? "Table booked" : "New enquiry", 100, 58); })); };
     const go = () => Promise.all([image("/home/bowl.webp"), image("/home/dosa.webp")]).then(([b, d]) => paint(b, d)).catch(() => paint());
     (document.fonts?.ready ?? Promise.resolve()).then(go, go);
-    Promise.all([image("/home/sk-post.svg"), image("/home/sk-plan.svg")]).then(([a, b]) => { if (!dead) redraw(plan, (g) => { g.fillStyle = "#f6f7fc"; g.fillRect(0, 0, 480, 1032); g.drawImage(a, 40, 90, 400, 533); g.drawImage(b, 40, 660, 400, 320); }); }).catch(() => {});
+    Promise.all([image("/home/sk-post.svg"), image("/home/sk-plan.svg")]).then(([a, b]) => { if (!dead) redraw(plan, (g) => { g.fillStyle = T.lightBg; g.fillRect(0, 0, 480, 1032); g.drawImage(a, 40, 90, 400, 533); g.drawImage(b, 40, 660, 400, 320); }); }).catch(() => {});
     return () => { dead = true; };
   }, [mat, feedT, plan, bubs]);
   const pin = useMemo(() => { const s = new THREE.Shape(); s.moveTo(0, -0.42); s.bezierCurveTo(-0.16, -0.18, -0.28, -0.04, -0.28, 0.13); s.absarc(0, 0.13, 0.28, Math.PI, 0, true); s.bezierCurveTo(0.28, -0.04, 0.16, -0.18, 0, -0.42); const h = new THREE.Path(); h.absarc(0, 0.13, 0.1, 0, Math.PI * 2, false); s.holes.push(h); const g = new THREE.ExtrudeGeometry(s, { depth: 0.1, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.04, bevelSegments: 5, curveSegments: 20 }); g.center(); return g; }, []);
@@ -359,10 +360,10 @@ function Grow({ live, compact }: { live: React.RefObject<Live>; compact: boolean
   });
   return (
     <Column i={2} live={live} compact={compact}>
-      <PhoneBody tone="#b9aee0" />
+      <PhoneBody tone={T.lavender} />
       <mesh position={[0, 0, 0.085]} material={mat}><planeGeometry args={[1.2, 2.58]} /></mesh>
-      <mesh ref={(o) => { orbit.current[0] = o; }} geometry={pin}><meshStandardMaterial color="#6f45f6" metalness={0.2} roughness={0.2} emissive="#4a22d0" emissiveIntensity={0.4} /></mesh>
-      <mesh ref={(o) => { orbit.current[1] = o; }} geometry={heart} scale={0.95}><meshStandardMaterial color="#8b5cf6" metalness={0.2} roughness={0.2} emissive="#5b2ff0" emissiveIntensity={0.35} /></mesh>
+      <mesh ref={(o) => { orbit.current[0] = o; }} geometry={pin}><meshStandardMaterial color={T.violet} metalness={0.2} roughness={0.2} emissive={T.violet} emissiveIntensity={0.4} /></mesh>
+      <mesh ref={(o) => { orbit.current[1] = o; }} geometry={heart} scale={0.95}><meshStandardMaterial color={T.violet} metalness={0.2} roughness={0.2} emissive={T.violet} emissiveIntensity={0.35} /></mesh>
       {[0, 1].map((i) => <mesh key={i} ref={(m) => { chips.current[i] = m; }} renderOrder={3}><planeGeometry args={[1.12, 0.314]} /><meshBasicMaterial map={bubs[i]} transparent toneMapped={false} depthWrite={false} /></mesh>)}
     </Column>
   );
@@ -431,16 +432,16 @@ export default function Scene3D({ live, play, active, compact, onReady, onSlow }
       <PerformanceMonitor bounds={compact ? () => [18, 28] : fpsBounds} flipflops={4} onDecline={decline} onIncline={incline} onFallback={fallback} />
       <Rig live={live} onReady={onReady} onSlow={onSlow} onStall={lowest} cap={compact} />
       <ambientLight intensity={0.5} />
-      <directionalLight position={[2, 5, 6]} intensity={1.9} color="#f6f8ff" />
-      <directionalLight position={[-3, 8, 2]} intensity={1.1} color="#d9d4ff" />
-      <pointLight position={[-5, 1.5, 3]} color="#22d3ee" intensity={2.2} decay={0} />
-      <pointLight position={[5, 2, 2]} color="#8b5cf6" intensity={2.4} decay={0} />
+      <directionalLight position={[2, 5, 6]} intensity={1.9} color={T.white} />
+      <directionalLight position={[-3, 8, 2]} intensity={1.1} color={T.lavender} />
+      <pointLight position={[-5, 1.5, 3]} color={T.cyan} intensity={2.2} decay={0} />
+      <pointLight position={[5, 2, 2]} color={T.violet} intensity={2.4} decay={0} />
       <Environment resolution={compact ? 32 : 64} frames={1}>
-        <Lightformer form="rect" intensity={2.4} color="#ffffff" position={[0, 5, 4]} scale={[10, 3, 1]} />
-        <Lightformer form="rect" intensity={3} color="#8b5cf6" position={[6, 1, 1]} rotation-y={-Math.PI / 2} scale={[5, 2, 1]} />
-        <Lightformer form="rect" intensity={3} color="#22d3ee" position={[-6, 0, 1]} rotation-y={Math.PI / 2} scale={[5, 2, 1]} />
-        <Lightformer form="rect" intensity={1.2} color="#ffffff" position={[0, 1, 8]} scale={[12, 1, 1]} />
-        <Lightformer form="rect" intensity={0.6} color="#202342" position={[0, -4, 0]} rotation-x={Math.PI / 2} scale={[10, 10, 1]} />
+        <Lightformer form="rect" intensity={2.4} color={T.white} position={[0, 5, 4]} scale={[10, 3, 1]} />
+        <Lightformer form="rect" intensity={3} color={T.violet} position={[6, 1, 1]} rotation-y={-Math.PI / 2} scale={[5, 2, 1]} />
+        <Lightformer form="rect" intensity={3} color={T.cyan} position={[-6, 0, 1]} rotation-y={Math.PI / 2} scale={[5, 2, 1]} />
+        <Lightformer form="rect" intensity={1.2} color={T.white} position={[0, 1, 8]} scale={[12, 1, 1]} />
+        <Lightformer form="rect" intensity={0.6} color={T.navy700} position={[0, -4, 0]} rotation-x={Math.PI / 2} scale={[10, 10, 1]} />
       </Environment>
       <Create live={live} play={play} compact={compact} />
       <Build live={live} compact={compact} />

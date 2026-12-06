@@ -154,11 +154,11 @@ export function KineticHeading({ text, accent, as: Tag = "h2", className = "", i
 
 /* ---------- small parts ---------- */
 export function Eyebrow({ children, tone = "dark", className = "" }: { children: React.ReactNode; tone?: "dark" | "light"; className?: string }) {
-  return <p className={`text-xs font-bold uppercase tracking-[0.3em] ${tone === "dark" ? "text-aqua-bright" : "text-violet"} ${className}`}>{children}</p>;
+  return <p className={`section-label ${className}`} data-label-tone={tone}>{children}</p>;
 }
 
 export function BetaBadge({ tone = "dark", label = "Beta", className = "" }: { tone?: "dark" | "light"; label?: string; className?: string }) {
-  return <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.14em] ${tone === "dark" ? "bg-grow/20 text-grow ring-1 ring-grow/50" : "bg-violet text-white"} ${className}`}>{label}</span>;
+  return <span className={`pill inline-flex items-center uppercase ${tone === "dark" ? "bg-grow/20 text-grow ring-1 ring-grow/50" : "bg-[color:var(--lavender-ink)] text-white"} ${className}`}>{label}</span>;
 }
 
 /** Required caption on every original demo. `kind="illustrative"` (GROW) reads "Concept demo" too, with the GROW dot. */
@@ -174,10 +174,10 @@ export function realWorkHref(studio?: string): string | null {
 /** Label on the animated scenes. Shows "Concept demo" until the studio has real work; then it becomes a link to that work.
  *  `inLink`: the caption sits inside another link (studio cards), so it can't be a link itself. */
 export function DemoCaption({ kind = "concept", tone = "dark", className = "", studio, inLink = false }: { kind?: "concept" | "illustrative"; tone?: "dark" | "light"; className?: string; studio?: string; inLink?: boolean }) {
-  const pill = `inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${tone === "dark" ? "bg-white/10 text-light ring-1 ring-white/20" : "bg-ink/5 text-dark ring-1 ring-ink/15"} ${className}`;
+  const pill = `pill inline-flex items-center gap-1.5 ${tone === "dark" ? "bg-white/10 text-light ring-1 ring-white/20" : "bg-ink/5 text-dark ring-1 ring-ink/15"} ${className}`;
   const real = kind === "concept" ? realWorkHref(studio) : null;
   if (real) {
-    const body = <><span className="h-1.5 w-1.5 rounded-full bg-[#25d366]" aria-hidden="true" />{inLink ? "Real work inside" : "See our real work"}{!inLink && <span aria-hidden="true">{real.startsWith("/") ? " →" : " ↗"}</span>}</>;
+    const body = <><span className="h-1.5 w-1.5 rounded-full bg-[var(--whatsapp)]" aria-hidden="true" />{inLink ? "Real work inside" : "See our real work"}{!inLink && <span aria-hidden="true">{real.startsWith("/") ? " →" : " ↗"}</span>}</>;
     if (inLink) return <span className={pill}>{body}</span>;
     const cls = `${pill} min-h-8 underline-offset-2 hover:underline`;
     return real.startsWith("/")
@@ -195,12 +195,10 @@ export function DemoCaption({ kind = "concept", tone = "dark", className = "", s
 type BtnProps = { href: string; children: React.ReactNode; variant?: "primary" | "secondary"; tone?: "dark" | "light"; className?: string; size?: "md" | "lg" };
 /** The site's call-to-action link. `tone` is the background it sits on. Always >= 48px tall, visible focus, clear press state. */
 export function ButtonLink({ href, children, variant = "primary", tone = "dark", className = "", size = "md" }: BtnProps) {
-  const base = `inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full font-bold transition duration-200 active:scale-[.96] ${size === "lg" ? "px-9 py-4 text-lg" : "px-6 py-3 text-[15px]"}`;
-  const look =
-    variant === "primary"
-      ? tone === "dark" ? "bg-white text-dark hover:bg-violet-soft" : "bg-ink text-white hover:bg-violet"
-      : tone === "dark" ? "border border-white/30 text-light hover:border-white hover:bg-white/10" : "border border-ink/25 text-dark hover:border-ink hover:bg-ink/5";
-  return <Link href={href} className={`${base} ${look} ${className}`}>{children}</Link>;
+  /* one size and two kinds everywhere (app/styles/components.css); the tone says which background it sits on */
+  const look = `btn ${variant === "primary" ? "btn-primary" : "btn-secondary"} ${tone === "dark" ? "btn-dark" : "btn-light"}`;
+  void size;
+  return <Link href={href} className={`${look} ${className}`}>{children}</Link>;
 }
 
 export function Arrow({ className = "" }: { className?: string }) {

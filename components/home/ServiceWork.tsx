@@ -36,7 +36,7 @@ export default function ServiceWork({ studio, items }: { studio: string; items: 
           </div>
           <div {...tabs.panel(idx)} className="min-w-0">
             <div ref={stage} className={seen ? "" : "sol-paused"}>
-              <div className="sol-stage aspect-[4/5] rounded-[1.25rem] sm:aspect-[4/3] md:rounded-[1.5rem] lg:aspect-[16/10]"><div key={it.id} className="sol-layer sw-in" role="img" aria-label={`${it.name}: an example request and what we make of it.`}><div aria-hidden="true"><ServiceScene id={it.id} /></div></div></div>
+              <div className="sol-stage aspect-[4/5] rounded-2xl sm:aspect-[4/3] md:rounded-2xl lg:aspect-[16/10]"><div key={it.id} className="sol-layer sw-in" role="img" aria-label={`${it.name}: an example request and what we make of it.`}><div aria-hidden="true"><ServiceScene id={it.id} /></div></div></div>
             </div>
             <div className="mt-5 flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
               <p className="text-base md:text-lg"><b>{it.name}</b>{it.from ? <span className="text-muted-dark"> · {it.from}</span> : null}</p>

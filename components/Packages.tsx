@@ -161,8 +161,8 @@ export default function Packages({ studio }: { studio: StudioKey }) {
       <div className="mx-auto max-w-7xl">
         <div className="grid gap-x-12 gap-y-5 xl:grid-cols-[auto_minmax(0,26rem)] xl:items-end xl:justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.3em] text-white">{st.verb} <span aria-hidden="true" className="mx-1 opacity-60">/</span> {KICKER[studio]}</p>
-            <h2 ref={headRef} id="pkg-title" aria-label={COPY.heading} className={`pac-title mt-4 font-extrabold text-white ${headIn ? "pac-title-in" : ""}`}>
+            <p className="section-label">{st.verb} <span aria-hidden="true" className="mx-1 opacity-60">/</span> {KICKER[studio]}</p>
+            <h2 ref={headRef} id="pkg-title" aria-label={COPY.heading} className={`pac-title font-extrabold text-white ${headIn ? "pac-title-in" : ""}`}>
               {HEADLINE.map((line, l) => (
                 <span key={l} aria-hidden="true" className="pac-title-line">
                   {line.map((w, i) => (

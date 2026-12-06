@@ -15,16 +15,16 @@ import { Arrow, BetaBadge, ButtonLink, DemoCaption, Eyebrow, KineticHeading, Rev
    homepage gateway visuals (styled in app/styles/studios.css). */
 
 const LOOK: Record<StudioId, { text: string; dot: string; ring: string; heroBg: string; stage: string; chip: string }> = {
-  create: { text: "text-create", dot: "bg-create", ring: "ring-create/40", heroBg: "radial-gradient(55% 60% at 80% 40%, rgba(34,211,238,.28), transparent 70%)", stage: "bg-[#06121c]", chip: "bg-create/15 text-create" },
-  build: { text: "text-build", dot: "bg-build", ring: "ring-build/40", heroBg: "radial-gradient(55% 60% at 80% 40%, rgba(139,92,246,.34), transparent 70%)", stage: "bg-[#2a1a7a]", chip: "bg-build/15 text-violet" },
-  grow: { text: "text-grow", dot: "bg-grow", ring: "ring-grow/40", heroBg: "radial-gradient(55% 60% at 80% 40%, rgba(199,166,255,.30), transparent 70%)", stage: "bg-[#ece4ff]", chip: "bg-grow/25 text-violet" },
+  create: { text: "text-create", dot: "bg-create", ring: "ring-create/40", heroBg: "radial-gradient(55% 60% at 80% 40%, color-mix(in srgb, var(--cyan) 15%, transparent), transparent 70%)", stage: "bg-[var(--navy-900)]", chip: "bg-create/15 text-create" },
+  build: { text: "text-build", dot: "bg-build", ring: "ring-build/40", heroBg: "radial-gradient(55% 60% at 80% 40%, color-mix(in srgb, var(--violet) 15%, transparent), transparent 70%)", stage: "bg-[color-mix(in_srgb,_var(--violet)_50%,_var(--navy-900))]", chip: "bg-build/15 text-violet" },
+  grow: { text: "text-grow", dot: "bg-grow", ring: "ring-grow/40", heroBg: "radial-gradient(55% 60% at 80% 40%, color-mix(in srgb, var(--lavender) 15%, transparent), transparent 70%)", stage: "bg-[var(--cyan)]", chip: "bg-grow/25 text-grow" },
 };
 
 export function StudioWorld({ id, className = "" }: { id: StudioId; className?: string }) {
   const world = id === "create" ? <CreateWorld /> : id === "build" ? <BuildWorld /> : <GrowWorld />;
   return (
     <div className={`stu-${id} ${className}`} aria-hidden="true">
-      <div className={`stu-stage !m-0 !h-full !rounded-[1.75rem] ${LOOK[id].stage}`} style={{ overflow: "hidden" }}>{world}</div>
+      <div className={`stu-stage !m-0 !h-full !rounded-2xl ${LOOK[id].stage}`} style={{ overflow: "hidden" }}>{world}</div>
     </div>
   );
 }
@@ -57,7 +57,7 @@ export default function StudioPage({ id }: { id: StudioId }) {
               {beta && <BetaBadge />}
             </div>
             <KineticHeading as="h1" text={s.name} className="mt-3 text-[clamp(2.4rem,9vw,5.2rem)] font-extrabold leading-[0.98] tracking-tight lg:text-[min(4.6vw,4.2rem)]" />
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#c3c8de]">{s.lead || s.tagline}</p>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-[color:var(--muted-dark)]">{s.lead || s.tagline}</p>
             {beta && (
               <p className="mt-5 max-w-xl rounded-2xl border border-grow/40 bg-grow/10 p-4 text-[15px] leading-relaxed text-light">
                 {GROW_STATUS}. Prices are monthly, paid in advance; ad spend is paid separately to Meta/Google. No results are promised.
@@ -106,11 +106,11 @@ export default function StudioPage({ id }: { id: StudioId }) {
               {planned.map((c, i) => (
                 <li key={c.id} id={c.id} className="scroll-mt-24">
                   <Reveal kind={i % 2 ? "fade" : "wipe-right"}>
-                    <article className="group grid overflow-hidden rounded-[1.75rem] bg-white ring-1 ring-line transition duration-300 hover:shadow-[0_30px_70px_-45px_rgba(19,23,43,.55)] lg:grid-cols-[1.15fr_1fr]">
+                    <article className="group grid overflow-hidden rounded-2xl bg-white ring-1 ring-line transition duration-300 hover:shadow-[0_30px_70px_-45px_color-mix(in srgb, var(--navy-700) 55%, transparent)] lg:grid-cols-[1.15fr_1fr]">
                       {/* what it is */}
                       <div className="flex flex-col p-6 sm:p-8">
                         <div className="flex min-h-4 items-center gap-3">
-                          <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-violet">Beta</span>
+                          <span className="pill inline-flex w-fit uppercase bg-[color:var(--lavender-ink)] text-white">Beta</span>
                         </div>
                         <h3 className="mt-5 text-2xl font-extrabold leading-tight sm:text-[1.9rem]">{c.title}</h3>
                         {c.price && <p className="mt-2 text-xl font-extrabold tabular-nums text-violet">{c.price}</p>}
@@ -139,9 +139,9 @@ export default function StudioPage({ id }: { id: StudioId }) {
             </ol>
 
             <Reveal kind="fade">
-              <div className="mt-5 grid overflow-hidden rounded-[1.75rem] bg-white ring-1 ring-line lg:grid-cols-[1.15fr_1fr]">
+              <div className="mt-5 grid overflow-hidden rounded-2xl bg-white ring-1 ring-line lg:grid-cols-[1.15fr_1fr]">
                 <div className="flex flex-col p-6 sm:p-8">
-                  <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-violet">Beta</span>
+                  <span className="pill inline-flex w-fit uppercase bg-[color:var(--lavender-ink)] text-white">Beta</span>
                   <h3 className="mt-5 text-2xl font-extrabold leading-tight sm:text-[1.9rem]">{GROW_PRICING.combo.title}</h3>
                   <p className="mt-2 text-xl font-extrabold tabular-nums text-violet">{GROW_PRICING.combo.price}</p>
                   <p className="mt-3 max-w-xl text-[16px] leading-relaxed text-muted-dark">{GROW_PRICING.combo.text}</p>
@@ -166,7 +166,7 @@ export default function StudioPage({ id }: { id: StudioId }) {
         <div className="mx-auto max-w-7xl">
           <Eyebrow>How a project runs</Eyebrow>
           <KineticHeading text="From brief" accent={beta ? "to report." : "to delivery."} className="mt-4 text-[clamp(2rem,6vw,3.6rem)] font-extrabold leading-tight tracking-tight" />
-          <ol className="mt-12 grid gap-px overflow-hidden rounded-[1.75rem] bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="mt-12 grid gap-px overflow-hidden rounded-2xl bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map((p, i) => (
               <li key={p.n} className="bg-surface-2 p-6 md:p-8">
                 <Reveal kind="mask-up" delay={i * 0.08}>
@@ -203,7 +203,7 @@ export default function StudioPage({ id }: { id: StudioId }) {
                 <li key={o.id}>
                   <Link href={o.href} className="group flex min-h-16 items-center justify-between gap-4 py-3">
                     <span>
-                      <span className={`text-xs font-extrabold tracking-[0.3em] ${o.id === "create" ? "text-[#0e7490]" : "text-violet"}`}>{o.verb}</span>
+                      <span className={`text-xs font-extrabold tracking-[0.3em] ${o.id === "create" ? "text-[color:var(--cyan-ink)]" : o.id === "build" ? "text-violet" : "text-[color:var(--lavender-ink)]"}`}>{o.verb}</span>
                       <span className="block text-xl font-extrabold">{o.name}{o.beta && <span className="ml-2 align-middle text-[11px] font-bold uppercase tracking-widest text-violet">Beta</span>}</span>
                     </span>
                     <Arrow className="transition-transform group-hover:translate-x-1" />

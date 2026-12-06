@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Wordmark } from "./Nav";
 import { SETTINGS, whatsappTo } from "../data/settings";
 import { Socials } from "./WhatsAppFloat";
+import { T, mixHex, rgbaOf } from "../lib/tokens";
 
 const cols: { title: string; links: { label: string; href: string; beta?: boolean }[] }[] = [
   { title: "Services", links: [{ label: "CREATE", href: "/create" }, { label: "BUILD", href: "/build" }, { label: "GROW", href: "/grow", beta: true }, { label: "All services", href: "/studios" }, { label: "Our work", href: "/work" }] },
@@ -11,7 +12,7 @@ const cols: { title: string; links: { label: string; href: string; beta?: boolea
 
 export default function Footer() {
   return (
-    <footer data-tone="dark" className="relative overflow-hidden bg-[#080b1a] px-5 pb-10 pt-14 text-light md:px-8 md:pt-20">
+    <footer data-tone="dark" className="relative overflow-hidden bg-[var(--navy-900)] px-5 pb-10 pt-14 text-light md:px-8 md:pt-20">
       <div className="absolute inset-x-0 top-0 h-px" style={{ background: "var(--prism)" }} aria-hidden="true" />
       <div className="mx-auto grid max-w-7xl gap-10 sm:grid-cols-2 lg:grid-cols-[1.2fr_repeat(3,0.8fr)_1.6fr]">
         <div>
@@ -49,7 +50,7 @@ export default function Footer() {
       </div>
       {/* Ghost wordmark: SVG textLength makes it span the container exactly at every width (CSS font sizing clipped it). */}
       <svg aria-hidden="true" viewBox="0 0 1000 118" className="pointer-events-none mx-auto mt-10 block w-full max-w-7xl select-none">
-        <text x="0" y="104" textLength="1000" lengthAdjust="spacingAndGlyphs" fontSize="124" fontWeight="800" fill="rgba(255,255,255,.045)" style={{ fontFamily: "var(--font-syne), sans-serif" }}>MAKENDLESS</text>
+        <text x="0" y="104" textLength="1000" lengthAdjust="spacingAndGlyphs" fontSize="124" fontWeight="800" fill={rgbaOf(T.white, 0.045)} style={{ fontFamily: "var(--font-syne), sans-serif" }}>MAKENDLESS</text>
       </svg>
     </footer>
   );

@@ -10,15 +10,16 @@ import Gateway from "../studios/Gateway";
 import type { StudioId } from "../../data/pricing";
 import type { Live } from "./Scene3D";
 import { lowPowerDevice } from "../perf";
+import { T, mixHex, rgbaOf } from "../../lib/tokens";
 
 const load3D = () => import("./Scene3D");
 const Scene3D = dynamic(load3D, { ssr: false, loading: () => null });
 const TURN_MS = 8000;
 
 const THEMES = [
-  { color: "#22d3ee", note: "I recorded a one hour podcast. I need reels from it.", tag: "Real clip, real edit", strip: "Real projects", still: "/home/hx-create.webp", film: ["podcast-to-reel", "documentary", "hook-retention", "fast-paced", "minimal"] },
-  { color: "#6f45f6", note: "Our products are only on WhatsApp. We need a proper website.", tag: "Real client website", strip: "Real websites", still: "/home/hx-build.webp", film: ["sevenhills", "studio", "makendless", "sevenhills", "studio", "makendless"] },
-  { color: "#c7a6ff", note: "Small café near the bus stand. We want table bookings.", tag: "Sample ad", strip: "Reels we made", still: "/home/hx-grow.webp", film: ["fast-paced", "minimal", "hook-retention", "documentary"] },
+  { color: T.cyan, note: "I recorded a one hour podcast. I need reels from it.", tag: "Real clip, real edit", strip: "Real projects", still: "/home/hx-create.webp", film: ["podcast-to-reel", "documentary", "hook-retention", "fast-paced", "minimal"] },
+  { color: T.violet, note: "Our products are only on WhatsApp. We need a proper website.", tag: "Real client website", strip: "Real websites", still: "/home/hx-build.webp", film: ["sevenhills", "studio", "makendless", "sevenhills", "studio", "makendless"] },
+  { color: T.lavender, note: "Small café near the bus stand. We want table bookings.", tag: "Sample ad", strip: "Reels we made", still: "/home/hx-grow.webp", film: ["fast-paced", "minimal", "hook-retention", "documentary"] },
 ] as const;
 
 export type HeroCard = { id: StudioId; verb: string; name: string; href: string; beta: boolean; from?: string; services: { name: string; from?: string }[] };
@@ -71,7 +72,7 @@ export default function Hero({ cards, quote }: { cards: HeroCard[]; quote?: Hero
       p.insertBefore(d, p.querySelector(".hx-light"));
       return d.animate([{ transform: "scale(0)" }, { transform: `scale(${R / 296})` }], { duration, delay, easing: "cubic-bezier(.4,.05,.15,1)", fill: "both" }).finished.then(() => d);
     };
-    void Promise.all([circle(`color-mix(in srgb, ${color} 55%, #fff)`, 0, 900), circle(color, 110, 1000)]).then(([a, c]) => { a.remove(); p.style.background = color; requestAnimationFrame(() => c.remove()); }).catch(() => {});
+    void Promise.all([circle(`color-mix(in srgb, ${color} 55%, var(--white))`, 0, 900), circle(color, 110, 1000)]).then(([a, c]) => { a.remove(); p.style.background = color; requestAnimationFrame(() => c.remove()); }).catch(() => {});
   }, []);
 
   const show = useCallback((i: number) => {

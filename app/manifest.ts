@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { SITE_DESCRIPTION, SITE_NAME } from "../lib/site";
+import { T, mixHex, rgbaOf } from "../lib/tokens";
 
 /* Web app manifest (/manifest.webmanifest): name, colours and icons for "Add to Home screen". */
 export default function manifest(): MetadataRoute.Manifest {
@@ -9,8 +10,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: SITE_DESCRIPTION,
     start_url: "/",
     display: "standalone",
-    background_color: "#0c1024",
-    theme_color: "#0c1024",
+    background_color: T.navy800,
+    theme_color: T.navy800,
     icons: [
       { src: "/icon.svg", sizes: "any", type: "image/svg+xml" },
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },

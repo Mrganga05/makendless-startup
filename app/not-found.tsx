@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Page not found" };
 export default function NotFound() {
   return (
     <section data-tone="dark" className="relative isolate grid min-h-[100svh] place-items-center overflow-hidden bg-ink px-5 pb-20 pt-28 text-center text-light">
-      <div className="pointer-events-none absolute inset-0 -z-10" style={{ background: "radial-gradient(50% 50% at 50% 60%, rgba(111,69,246,.35), transparent 70%)" }} />
+      <div className="pointer-events-none absolute inset-0 -z-10" style={{ background: "radial-gradient(50% 50% at 50% 60%, color-mix(in srgb, var(--violet) 15%, transparent), transparent 70%)" }} />
       <div>
         <p className="text-sm font-bold tabular-nums tracking-[0.3em] text-aqua-bright">00:00:04:04 · CLIP MISSING</p>
         <h1 className="mt-5 text-[22vw] font-extrabold leading-none sm:text-[10rem]"><span className="prism-text">404</span></h1>

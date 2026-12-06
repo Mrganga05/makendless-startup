@@ -88,7 +88,7 @@ export default function StartProject() {
     return (
       <div className="svc-thanks" role="status">
         <p className="text-[clamp(1.6rem,5vw,2.6rem)] font-extrabold leading-tight">Thanks, {done.name}! Our team will message you on WhatsApp within 24 hours.</p>
-        {done.code && <p className="mt-4 text-lg font-bold text-[#0f6b4b]">Referral code {done.code} applied: ₹500 off.</p>}
+        {done.code && <p className="mt-4 text-lg font-bold text-[color:var(--success)]">Referral code {done.code} applied: ₹500 off.</p>}
         <Link href="/" className="for-btn for-btn-secondary mt-8">Back to home</Link>
       </div>
     );
@@ -181,7 +181,7 @@ export default function StartProject() {
         <div>
           <label htmlFor="sp-code" className="svc-h4">Referral code (optional)</label>
           <input id="sp-code" className="for-field" value={code} onChange={(e) => setCode(e.target.value)} autoCapitalize="characters" maxLength={24} placeholder="MKE-NAME-1234" aria-describedby="sp-code-msg" />
-          <p id="sp-code-msg" className={`mt-1 min-h-5 text-sm font-semibold ${codeState === "valid" ? "text-[#0f6b4b]" : "for-error"}`} aria-live="polite">{CODE_MSG[codeState] ?? ""}</p>
+          <p id="sp-code-msg" className={`mt-1 min-h-5 text-sm font-semibold ${codeState === "valid" ? "text-[color:var(--success)]" : "for-error"}`} aria-live="polite">{CODE_MSG[codeState] ?? ""}</p>
         </div>
         {hasCreate && (
           <div>

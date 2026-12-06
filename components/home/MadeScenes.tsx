@@ -3,6 +3,7 @@
    Real reels and a real client website where we have them; anything invented is marked Example. Styles: app/styles/made.css (.mf-*) */
 import { useEffect, useRef } from "react";
 import type { SolutionId } from "../../data/solutions";
+import { T, mixHex, rgbaOf } from "../../lib/tokens";
 
 /** A muted clip that loops only the part from..from+len. Plays while it is on screen; stays on its poster with reduced motion. */
 export function Loop({ src, poster, from = 0, len = 0 }: { src: string; poster?: string; from?: number; len?: number }) {
@@ -47,7 +48,7 @@ function Local() {
             <img src="/home/bowl.webp" alt="" />
             <div><b>Table for two?</b><p><s>6:30</s><s className="on">7:00</s><s>7:30</s></p><u>Book a table</u></div>
           </div>
-          <svg className="mf-cur" viewBox="0 0 20 24" aria-hidden="true"><path d="M2 1v18l5-4 3 7 3-1.4-3-6.8h7z" fill="#fff" stroke="#0c1024" strokeWidth="1.6" strokeLinejoin="round" /></svg>
+          <svg className="mf-cur" viewBox="0 0 20 24" aria-hidden="true"><path d="M2 1v18l5-4 3 7 3-1.4-3-6.8h7z" fill={T.white} stroke={T.navy800} strokeWidth="1.6" strokeLinejoin="round" /></svg>
         </div>
         <div className="mf-phone"><Loop src="/home/cafe.mp4" poster="/home/bowl.webp" /></div>
         <div className="mf-wa"><i /><span><b>WhatsApp</b>Table for 2, 7:00 pm. Confirmed.</span></div>

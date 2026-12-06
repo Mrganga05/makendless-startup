@@ -5,12 +5,12 @@
 .mk-mark img { height: 2em; }
 .mk-text { display: grid; gap: .5em; justify-items: start; }
 .mk-word img { height: .8em; }
-.mk-tag { display: flex; align-items: center; gap: .55em; font: 600 .5em/1 var(--font-syne), system-ui, sans-serif; letter-spacing: .32em; color: #c9cee3; white-space: nowrap; }
-.mk-tag b { font-weight: 600; color: #2f8bff; letter-spacing: 0; }
+.mk-tag { display: flex; align-items: center; gap: .55em; font: 600 .5em/1 var(--font-syne), system-ui, sans-serif; letter-spacing: .32em; color: var(--muted-dark); white-space: nowrap; }
+.mk-tag b { font-weight: 600; color: color-mix(in srgb, var(--cyan) 45%, var(--violet)); letter-spacing: 0; }
 .mk-logo .mk-d { display: none; }
 [data-tone="light"] .mk-logo .mk-l { display: none; }
 [data-tone="light"] .mk-logo .mk-d { display: block; }
-[data-tone="light"] .mk-tag { color: #454b6c; }
+[data-tone="light"] .mk-tag { color: var(--muted-light); }
 @media (max-width: 380px) { header .mk-logo { font-size: .94rem; } }
 
 /* ---- floating WhatsApp + assistant buttons on desktop: round icons in the empty side margin;

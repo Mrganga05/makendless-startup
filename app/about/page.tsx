@@ -92,11 +92,11 @@ export default async function Page() {
         <div className="mx-auto max-w-7xl">
           <Eyebrow tone="light">What we do</Eyebrow>
         </div>
-        <ul className="mx-auto mt-8 grid max-w-7xl gap-px overflow-hidden rounded-[2rem] bg-line md:grid-cols-3">
+        <ul className="mx-auto mt-8 grid max-w-7xl gap-px overflow-hidden rounded-2xl bg-line md:grid-cols-3">
           {pillars.map((p, i) => (
             <li key={p.verb} className="bg-white p-7 md:p-9">
               <Reveal kind="mask-up" delay={i * 0.08}>
-                <p className={`text-3xl font-extrabold tracking-[0.12em] ${p.verb === "CREATE" ? "text-[#0891b2]" : "text-violet"}`}>{p.verb}</p>
+                <p className={`text-3xl font-extrabold tracking-[0.12em] ${p.verb === "CREATE" ? "text-[color:var(--cyan-ink)]" : "text-violet"}`}>{p.verb}</p>
                 <p className="mt-3 flex flex-wrap items-center gap-2 text-lg font-bold">{p.label}{!p.href && <BetaBadge tone="light" />}</p>
                 <p className="mt-3 text-[16px] leading-relaxed text-muted-dark">{p.text}</p>
                 {p.href && <Link href={p.href} className="mt-5 inline-flex min-h-11 items-center gap-2 font-bold text-dark hover:text-violet">Explore {p.verb} <Arrow /></Link>}
@@ -126,16 +126,16 @@ export default async function Page() {
           </ol>
           <div className="mt-16 border-t border-white/15 pt-10">
             <Eyebrow>Where we work</Eyebrow>
-            <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[#c3c8de]">Based in India. We work online with clients across India and abroad.</p>
+            <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[color:var(--muted-dark)]">Based in India. We work online with clients across India and abroad.</p>
           </div>
         </div>
       </section>
 
       <section data-tone="dark" className="relative isolate overflow-hidden bg-ink px-5 py-20 text-center text-light md:px-8 md:py-28">
-        <div className="pointer-events-none absolute inset-0 -z-10" style={{ background: "radial-gradient(45% 70% at 85% 10%, rgba(111,69,246,.32), transparent 70%), radial-gradient(35% 50% at 5% 100%, rgba(8,187,212,.16), transparent 70%)" }} />
+        <div className="pointer-events-none absolute inset-0 -z-10" style={{ background: "radial-gradient(45% 70% at 85% 10%, color-mix(in srgb, var(--violet) 15%, transparent), transparent 70%)" }} />
         <div className="mx-auto max-w-3xl">
           <KineticHeading text="Let's make something" accent="worth remembering." className="text-[clamp(2.2rem,7vw,4.2rem)] font-extrabold leading-[1.02] tracking-tight" />
-          <p className="mt-5 text-lg leading-relaxed text-[#c3c8de]">Tell us what you&rsquo;re building. We&rsquo;ll reply on WhatsApp within 24 hours.</p>
+          <p className="mt-5 text-lg leading-relaxed text-[color:var(--muted-dark)]">Tell us what you&rsquo;re building. We&rsquo;ll reply on WhatsApp within 24 hours.</p>
           <Buttons center />
         </div>
       </section>

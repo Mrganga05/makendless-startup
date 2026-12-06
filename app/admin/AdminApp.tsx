@@ -15,7 +15,7 @@ type Data = {
 type Api = { ok: boolean; error?: string; [k: string]: any }; // eslint-disable-line @typescript-eslint/no-explicit-any
 
 const LEAD_STATUS = ["New", "Contacted", "Proposal", "Won", "Lost"];
-const STATUS_TONE: Record<string, string> = { New: "bg-[#ece8ff] text-[#4a2fc9]", Contacted: "bg-[#e6f0ff] text-[#1f4fa8]", Proposal: "bg-[#fff3dc] text-[#8a5a00]", Won: "bg-[#e7f7ef] text-[#0f6b4b]", Lost: "bg-[#f1f1f4] text-[#5b6079]" };
+const STATUS_TONE: Record<string, string> = { New: "bg-[color-mix(in_srgb,_var(--lavender)_20%,_var(--white))] text-[color:var(--violet)]", Contacted: "bg-[color-mix(in_srgb,_var(--violet)_5%,_var(--white))] text-[color:var(--violet)]", Proposal: "bg-[color-mix(in_srgb,_var(--cyan)_5%,_var(--light-bg))] text-[color:color-mix(in_srgb,_var(--warning)_60%,_var(--navy-900))]", Won: "bg-[color-mix(in_srgb,_var(--cyan)_5%,_var(--light-bg))] text-[color:var(--success)]", Lost: "bg-[var(--light-bg)] text-[color:var(--muted-light)]" };
 const PROJECT_STATUS = ["Not started", "In progress", "In review", "Delivered", "Paid"];
 /* Where a lead came from, in the four words the team uses (+ Manual for hand-added / imported). */
 const SOURCE_KINDS = ["Form", "Referral", "Waitlist", "Chatbot", "Manual"];
@@ -183,7 +183,7 @@ function Home({ d, go }: { d: Data; go: (tab: string, id?: string) => void }) {
             <Stat label="Pending from clients" value={inr(pending)} />
             <Stat label="Expenses" value={inr(m.expenses)} />
             <Stat label="Team payouts" value={inr(m.payouts)} />
-            <Stat label="Profit" value={inr(m.profit)} tone={m.profit < 0 ? "text-[#c2183a]" : "text-[#0f6b4b]"} />
+            <Stat label="Profit" value={inr(m.profit)} tone={m.profit < 0 ? "text-[color:var(--error)]" : "text-[color:var(--success)]"} />
           </div>
           <div className={card}>
             <div className="flex flex-wrap items-baseline justify-between gap-2"><p className="font-extrabold">Monthly target</p><p className="text-sm font-bold tabular-nums">{inr(m.sales)} of {inr(target)} · {target ? Math.round((m.sales / target) * 100) : 0}%</p></div>
@@ -195,13 +195,13 @@ function Home({ d, go }: { d: Data; go: (tab: string, id?: string) => void }) {
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
         <Stat label={owner ? "New leads today" : "My new leads today"} value={String(newToday)} />
         <Stat label="New this week" value={String(newWeek)} />
-        <Stat label="Waiting over 24h" value={String(waiting.length)} tone={waiting.length ? "text-[#c2183a]" : ""} />
+        <Stat label="Waiting over 24h" value={String(waiting.length)} tone={waiting.length ? "text-[color:var(--error)]" : ""} />
       </div>
       <div className="grid gap-4 md:grid-cols-2">
         <div className={card}>
           <p className="font-extrabold">Waiting for a reply (over 24 hours)</p>
           <ul className="mt-2 grid gap-1">
-            {waiting.map((l) => <li key={l.id}><button type="button" className="min-h-10 text-left text-sm font-bold text-[#c2183a] underline" onClick={() => go("Leads", l.id)}>{l.name} · {l.form} · waiting {ago(l.created_at)}</button></li>)}
+            {waiting.map((l) => <li key={l.id}><button type="button" className="min-h-10 text-left text-sm font-bold text-[color:var(--error)] underline" onClick={() => go("Leads", l.id)}>{l.name} · {l.form} · waiting {ago(l.created_at)}</button></li>)}
             {!waiting.length && <li className="text-sm text-muted-dark">Every new lead has been answered.</li>}
           </ul>
         </div>
@@ -236,9 +236,9 @@ function LeadSheet({ lead, d, close, reload }: { lead: Row; d: Data; close: () =
     <Sheet title={lead.name} onClose={close}>
       <div className="grid gap-4">
         <div className="flex flex-wrap gap-2">
-          {wa ? <a href={wa} target="_blank" rel="noopener noreferrer" className="for-btn !min-h-11 bg-[#25d366] text-white">WhatsApp</a> : <span className="text-sm text-muted-dark">No WhatsApp number{lead.email ? ` · ${lead.email}` : ""}</span>}
+          {wa ? <a href={wa} target="_blank" rel="noopener noreferrer" className="for-btn !min-h-11 bg-[var(--whatsapp)] text-white">WhatsApp</a> : <span className="text-sm text-muted-dark">No WhatsApp number{lead.email ? ` · ${lead.email}` : ""}</span>}
           {owner && !lead.project_id && <button type="button" className="for-btn for-btn-primary !min-h-11" onClick={async () => { const r = await run({ action: "lead.won", id: lead.id }); if (r.ok) close(); }}>Mark as Won → Project</button>}
-          {lead.project_id && <span className="rounded-full bg-[#e7f7ef] px-3 py-2 text-sm font-bold text-[#0f6b4b]">Won · project created</span>}
+          {lead.project_id && <span className="rounded-full bg-[color-mix(in_srgb,_var(--cyan)_5%,_var(--light-bg))] px-3 py-2 text-sm font-bold text-[color:var(--success)]">Won · project created</span>}
         </div>
         <Err text={err} />
         <div className={card}>
@@ -275,7 +275,7 @@ function LeadSheet({ lead, d, close, reload }: { lead: Row; d: Data; close: () =
           <label htmlFor={`notes-${lead.id}`} className="font-extrabold">Notes</label>
           <form className="grid gap-2" onSubmit={async (e) => { e.preventDefault(); const r = await run({ action: "lead.update", id: lead.id, patch: { notes } }); setSaved(r.ok ? "Saved." : ""); }}>
             <textarea id={`notes-${lead.id}`} className="for-field for-area-sm" value={notes} onChange={(e) => { setNotes(e.target.value); setSaved(""); }} placeholder="Call summary, next step, follow-up date…" />
-            <span className="flex items-center gap-3"><button className="for-btn for-btn-primary w-fit !px-5" disabled={notes === (lead.notes || "")}>Save notes</button>{saved && <span role="status" className="text-sm font-bold text-[#0f6b4b]">{saved}</span>}</span>
+            <span className="flex items-center gap-3"><button className="for-btn for-btn-primary w-fit !px-5" disabled={notes === (lead.notes || "")}>Save notes</button>{saved && <span role="status" className="text-sm font-bold text-[color:var(--success)]">{saved}</span>}</span>
           </form>
           {((lead.team_notes as Row[]) || []).length > 0 && (
             <details className="text-sm"><summary className="cursor-pointer font-bold text-muted-dark">Earlier notes ({(lead.team_notes as Row[]).length})</summary>
@@ -283,7 +283,7 @@ function LeadSheet({ lead, d, close, reload }: { lead: Row; d: Data; close: () =
             </details>
           )}
         </div>
-        {owner && <button type="button" className="for-btn for-btn-ghost text-[#c2183a]" onClick={async () => { if (confirmDelete() && (await run({ action: "delete", entity: "lead", id: lead.id })).ok) close(); }}>Delete lead</button>}
+        {owner && <button type="button" className="for-btn for-btn-ghost text-[color:var(--error)]" onClick={async () => { if (confirmDelete() && (await run({ action: "delete", entity: "lead", id: lead.id })).ok) close(); }}>Delete lead</button>}
       </div>
     </Sheet>
   );
@@ -347,7 +347,7 @@ function NotesCell({ lead, reload }: { lead: Row; reload: () => void }) {
         className="min-h-9 w-full resize-y rounded-lg bg-paper px-2 py-1.5 text-sm ring-1 ring-line focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet"
         onChange={(e) => setV(e.target.value)} onBlur={save}
         onKeyDown={(e) => { e.stopPropagation(); if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); (e.target as HTMLTextAreaElement).blur(); } }} />
-      {state && <span className="pt-2 text-xs font-bold text-[#0f6b4b]" role="status">{state === "saving" ? "…" : "✓"}</span>}
+      {state && <span className="pt-2 text-xs font-bold text-[color:var(--success)]" role="status">{state === "saving" ? "…" : "✓"}</span>}
     </span>
   );
 }
@@ -361,8 +361,8 @@ function Leads({ d, reload, openId, setOpenId }: { d: Data; reload: () => void; 
   const rows = d.leads.filter((l) => (status === "All" || l.status === status) && (kind === "All" || sourceOf(l) === kind) && (!q || `${l.name} ${l.whatsapp} ${l.email} ${services(l).join(" ")} ${l.referral_code || ""} ${l.notes || ""}`.toLowerCase().includes(q.toLowerCase())));
   const open = d.leads.find((l) => l.id === openId);
   const cols: Col[] = [
-    { label: "Name", get: (l) => <span className={late(l) ? "font-bold text-[#c2183a]" : "font-bold"} title={late(l) ? "New for over 24 hours" : undefined}>{l.name}</span>, raw: (l) => l.name },
-    { label: "WhatsApp", get: (l) => (l.whatsapp ? <a href={`https://wa.me/91${String(l.whatsapp).slice(-10)}`} target="_blank" rel="noopener noreferrer" onClick={stop} className="font-bold text-[#0f6b4b] underline">{l.whatsapp}</a> : (l.email || "—")), raw: (l) => l.whatsapp },
+    { label: "Name", get: (l) => <span className={late(l) ? "font-bold text-[color:var(--error)]" : "font-bold"} title={late(l) ? "New for over 24 hours" : undefined}>{l.name}</span>, raw: (l) => l.name },
+    { label: "WhatsApp", get: (l) => (l.whatsapp ? <a href={`https://wa.me/91${String(l.whatsapp).slice(-10)}`} target="_blank" rel="noopener noreferrer" onClick={stop} className="font-bold text-[color:var(--success)] underline">{l.whatsapp}</a> : (l.email || "—")), raw: (l) => l.whatsapp },
     { label: "Services", get: (l) => services(l).join(", ") || "—", raw: (l) => services(l).join(", ") },
     ...(owner ? [{ label: "Quote total", get: (l: Row) => <span className="whitespace-nowrap tabular-nums">{quote(l)}</span>, raw: (l: Row) => estimate(l) }] : []),
     { label: "Referral code", get: (l) => { const rc = refCode(l, d.codes); return rc ? <span className="whitespace-nowrap">{rc.code}{rc.own && <span className="block text-xs text-muted-dark">their own code</span>}</span> : "—"; }, raw: (l) => refCode(l, d.codes)?.code || "" },
@@ -404,10 +404,10 @@ function ProjectSheet({ p, d, close, reload }: { p: Row | null; d: Data; close: 
   return (
     <Sheet title={isNew ? "New project" : p!.client} onClose={close}>
       <div className="grid gap-4">
-        {p?.client_whatsapp && <a className="for-btn !min-h-11 w-fit bg-[#25d366] text-white" target="_blank" rel="noopener noreferrer" href={`https://wa.me/91${String(p.client_whatsapp).slice(-10)}?text=${encodeURIComponent(`Hi ${String(p.client).split(" ")[0]}, an update on your MAKENDLESS project (${p.services}):`)}`}>WhatsApp client</a>}
+        {p?.client_whatsapp && <a className="for-btn !min-h-11 w-fit bg-[var(--whatsapp)] text-white" target="_blank" rel="noopener noreferrer" href={`https://wa.me/91${String(p.client_whatsapp).slice(-10)}?text=${encodeURIComponent(`Hi ${String(p.client).split(" ")[0]}, an update on your MAKENDLESS project (${p.services}):`)}`}>WhatsApp client</a>}
         {m && owner && (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Stat label="Price" value={inr(Number(p!.price || 0))} /><Stat label="Advance" value={inr(m.adv)} /><Stat label="Balance" value={inr(m.bal)} /><Stat label="Pending" value={inr(m.pending)} tone={m.pending ? "text-[#c2183a]" : "text-[#0f6b4b]"} />
+            <Stat label="Price" value={inr(Number(p!.price || 0))} /><Stat label="Advance" value={inr(m.adv)} /><Stat label="Balance" value={inr(m.bal)} /><Stat label="Pending" value={inr(m.pending)} tone={m.pending ? "text-[color:var(--error)]" : "text-[color:var(--success)]"} />
           </div>
         )}
         <Err text={err} />
@@ -435,7 +435,7 @@ function ProjectSheet({ p, d, close, reload }: { p: Row | null; d: Data; close: 
               <div className="flex flex-wrap items-center justify-between gap-2"><p className="font-extrabold">Payments</p>
                 <label className="flex min-h-11 items-center gap-2 text-sm font-bold"><input type="checkbox" checked={!!p.payout_done} onChange={(e) => run({ action: "project.update", id: p.id, patch: { payout_done: e.target.checked } })} /> Team payout done{p.payout_date ? ` (${nice(p.payout_date)})` : ""}</label>
               </div>
-              <ul className="grid gap-1 text-sm">{((p.payments as Row[]) || []).map((x) => <li key={x.id} className="flex items-center justify-between gap-2 rounded-xl bg-paper px-3 py-2"><span>{nice(x.date)} · {x.kind} · {x.method}</span><span className="flex items-center gap-2 font-bold">{inr(Number(x.amount))}<button type="button" aria-label="Delete payment" className="px-2 text-[#c2183a]" onClick={() => confirmDelete() && run({ action: "delete", entity: "payment", id: x.id })}>×</button></span></li>)}
+              <ul className="grid gap-1 text-sm">{((p.payments as Row[]) || []).map((x) => <li key={x.id} className="flex items-center justify-between gap-2 rounded-xl bg-paper px-3 py-2"><span>{nice(x.date)} · {x.kind} · {x.method}</span><span className="flex items-center gap-2 font-bold">{inr(Number(x.amount))}<button type="button" aria-label="Delete payment" className="px-2 text-[color:var(--error)]" onClick={() => confirmDelete() && run({ action: "delete", entity: "payment", id: x.id })}>×</button></span></li>)}
                 {!(p.payments as Row[])?.length && <li className="text-muted-dark">No payments yet.</li>}</ul>
               <form className="grid grid-cols-2 gap-2 sm:grid-cols-5" onSubmit={async (e) => { e.preventDefault(); const r = await run({ action: "payment.add", row: { ...pay, project_id: p.id } }); if (r.ok) setPay({ ...pay, amount: "" }); }}>
                 <input className="for-field" type="date" aria-label="Payment date" value={pay.date} onChange={(e) => setPay({ ...pay, date: e.target.value })} />
@@ -445,7 +445,7 @@ function ProjectSheet({ p, d, close, reload }: { p: Row | null; d: Data; close: 
                 <button className="for-btn for-btn-primary col-span-2 sm:col-span-1">Record payment</button>
               </form>
             </div>
-            <button type="button" className="for-btn for-btn-ghost text-[#c2183a]" onClick={async () => { if (confirmDelete() && (await run({ action: "delete", entity: "project", id: p.id })).ok) close(); }}>Delete project</button>
+            <button type="button" className="for-btn for-btn-ghost text-[color:var(--error)]" onClick={async () => { if (confirmDelete() && (await run({ action: "delete", entity: "project", id: p.id })).ok) close(); }}>Delete project</button>
           </>
         )}
       </div>
@@ -467,7 +467,7 @@ function Projects({ d, reload, openId, setOpenId }: { d: Data; reload: () => voi
       { label: "Price", get: (p: Row) => inr(Number(p.price || 0)), raw: (p: Row) => Number(p.price || 0) },
       { label: "Advance", get: (p: Row) => inr(money(p).adv), raw: (p: Row) => money(p).adv },
       { label: "Balance", get: (p: Row) => inr(money(p).bal), raw: (p: Row) => money(p).bal },
-      { label: "Pending", get: (p: Row) => <span className={money(p).pending ? "font-bold text-[#c2183a]" : ""}>{inr(money(p).pending)}</span>, raw: (p: Row) => money(p).pending },
+      { label: "Pending", get: (p: Row) => <span className={money(p).pending ? "font-bold text-[color:var(--error)]" : ""}>{inr(money(p).pending)}</span>, raw: (p: Row) => money(p).pending },
     ] : []),
     { label: "Delivery", get: (p) => nice(p.delivery_date), raw: (p) => p.delivery_date || "" },
     { label: "Assigned", get: (p) => memberName(p.assigned_to, d.team), raw: (p) => p.assigned_to || "" },
@@ -511,7 +511,7 @@ function Expenses({ d, reload }: { d: Data; reload: () => void }) {
             <label className={lbl}>Notes<textarea className="for-field for-area-sm" value={edit.notes} onChange={(e) => setEdit({ ...edit, notes: e.target.value })} /></label>
             <Err text={err} />
             <button className="for-btn for-btn-primary">Save</button>
-            {edit.id && <button type="button" className="for-btn for-btn-ghost text-[#c2183a]" onClick={async () => { if (confirmDelete() && (await api({ action: "delete", entity: "expense", id: edit.id })).ok) { reload(); setEdit(null); } }}>Delete expense</button>}
+            {edit.id && <button type="button" className="for-btn for-btn-ghost text-[color:var(--error)]" onClick={async () => { if (confirmDelete() && (await api({ action: "delete", entity: "expense", id: edit.id })).ok) { reload(); setEdit(null); } }}>Delete expense</button>}
           </form>
         </Sheet>
       )}
@@ -542,7 +542,7 @@ function SetPassword({ email, self }: { email?: string; self?: boolean }) {
       <input className="for-field" type={self ? "password" : "text"} autoComplete="new-password" aria-label="New password" placeholder="New password (8+ characters)" value={p} onChange={(e) => setP(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); submit(); } }} />
       {self && <input className="for-field" type="password" autoComplete="new-password" aria-label="Type it again" placeholder="Type it again" value={p2} onChange={(e) => setP2(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); submit(); } }} />}
       <button type="button" className="for-btn for-btn-ghost w-fit" disabled={busy || !p} onClick={submit}>{busy ? "Saving…" : self ? "Change password" : "Set password"}</button>
-      {msg && <p role="status" className={`text-sm font-bold ${msg.ok ? "text-[#0f6b4b]" : "for-error"}`}>{msg.text}</p>}
+      {msg && <p role="status" className={`text-sm font-bold ${msg.ok ? "text-[color:var(--success)]" : "for-error"}`}>{msg.text}</p>}
     </div>
   );
 }
@@ -574,7 +574,7 @@ function Members({ d, reload }: { d: Data; reload: () => void }) {
             <Err text={err} />
             <button className="for-btn for-btn-primary">Save member</button>
             {!edit.isNew && <SetPassword email={edit.email} />}
-            {!edit.isNew && <button type="button" className="for-btn for-btn-ghost text-[#c2183a]" onClick={async () => { if (!confirmDelete()) return; const r = await api({ action: "delete", entity: "member", id: edit.email }); if (!r.ok) return setErr(r.error || "Couldn't remove."); reload(); setEdit(null); }}>Remove member</button>}
+            {!edit.isNew && <button type="button" className="for-btn for-btn-ghost text-[color:var(--error)]" onClick={async () => { if (!confirmDelete()) return; const r = await api({ action: "delete", entity: "member", id: edit.email }); if (!r.ok) return setErr(r.error || "Couldn't remove."); reload(); setEdit(null); }}>Remove member</button>}
           </form>
         </Sheet>
       )}
@@ -610,7 +610,7 @@ function Referrals({ d, reload, go }: { d: Data; reload: () => void; go: (tab: s
   const total = rows.reduce((s, c) => s + brought(c.code).length, 0);
   const cols: Col[] = [
     { label: "Referrer", get: (c) => <b>{c.referrer_name}</b>, raw: (c) => c.referrer_name },
-    { label: "WhatsApp", get: (c) => <a href={`https://wa.me/91${String(c.referrer_whatsapp).slice(-10)}`} target="_blank" rel="noopener noreferrer" onClick={stop} className="font-bold text-[#0f6b4b] underline">{c.referrer_whatsapp}</a>, raw: (c) => c.referrer_whatsapp },
+    { label: "WhatsApp", get: (c) => <a href={`https://wa.me/91${String(c.referrer_whatsapp).slice(-10)}`} target="_blank" rel="noopener noreferrer" onClick={stop} className="font-bold text-[color:var(--success)] underline">{c.referrer_whatsapp}</a>, raw: (c) => c.referrer_whatsapp },
     { label: "Code", get: (c) => <span className="whitespace-nowrap">{c.code}</span>, raw: (c) => c.code },
     { label: "Joined", get: (c) => <span className="whitespace-nowrap">{nice(c.created_at)}</span>, raw: (c) => String(c.created_at).slice(0, 10) },
     { label: "Leads brought", get: (c) => { const n = brought(c.code).length; return n ? <span className="font-extrabold">{n} · see leads →</span> : "0"; }, raw: (c) => brought(c.code).length },
@@ -628,7 +628,7 @@ function Referrals({ d, reload, go }: { d: Data; reload: () => void; go: (tab: s
       {open && (
         <Sheet title={`${open.referrer_name} · ${open.code}`} onClose={() => setOpenCode("")}>
           <div className="grid gap-4">
-            <a href={`https://wa.me/91${String(open.referrer_whatsapp).slice(-10)}`} target="_blank" rel="noopener noreferrer" className="for-btn !min-h-11 w-fit bg-[#25d366] text-white">WhatsApp {open.referrer_name.split(" ")[0]}</a>
+            <a href={`https://wa.me/91${String(open.referrer_whatsapp).slice(-10)}`} target="_blank" rel="noopener noreferrer" className="for-btn !min-h-11 w-fit bg-[var(--whatsapp)] text-white">WhatsApp {open.referrer_name.split(" ")[0]}</a>
             <div className="grid grid-cols-3 gap-3"><Stat label="Leads brought" value={String(brought(open.code).length)} /><Stat label="Won" value={String(won(open.code).length)} /><Stat label="Reward owed" value={inr(Math.max(0, owed(open)))} /></div>
             <p className="text-sm text-muted-dark">Joined {nice(open.created_at)} · {open.referrer_whatsapp}</p>
             <div className="grid gap-2">
@@ -700,7 +700,7 @@ function Website({ d, reload }: { d: Data; reload: () => void }) {
                     <label className={lbl}>Days<input className="for-field" inputMode="numeric" value={o.days ?? ""} onChange={(e) => setO({ days: e.target.value === "" ? null : Number(e.target.value.replace(/\D/g, "")) })} /></label>
                     <div className="flex items-end gap-2">
                       <label className="flex min-h-11 items-center gap-1 text-xs font-bold"><input type="checkbox" checked={!!o.popular} onChange={(e) => setO({ popular: e.target.checked })} />Show first</label>
-                      <button type="button" aria-label={`Remove ${o.name}`} className="for-btn for-btn-ghost !min-h-10 !px-3 text-[#c2183a]" onClick={() => confirm(`Remove ${o.name} from the website?`) && setS({ options: s.options.filter((_, i) => i !== oi) })}>×</button>
+                      <button type="button" aria-label={`Remove ${o.name}`} className="for-btn for-btn-ghost !min-h-10 !px-3 text-[color:var(--error)]" onClick={() => confirm(`Remove ${o.name} from the website?`) && setS({ options: s.options.filter((_, i) => i !== oi) })}>×</button>
                     </div>
                   </div>
                 );
@@ -744,7 +744,7 @@ function Website({ d, reload }: { d: Data; reload: () => void }) {
                 ))}
                 <div className="flex flex-wrap gap-2">
                   <button type="button" className="for-btn for-btn-ghost !min-h-10 text-sm" onClick={() => setK({ items: [...k.items, { id: optionIds[0].id, qty: 1 }] })}>+ Add item</button>
-                  <button type="button" className="for-btn for-btn-ghost !min-h-10 text-sm text-[#c2183a]" onClick={() => confirm(`Remove the ${k.name} from the website?`) && set({ combos: c.combos.filter((_, i) => i !== ki) })}>Remove pack</button>
+                  <button type="button" className="for-btn for-btn-ghost !min-h-10 text-sm text-[color:var(--error)]" onClick={() => confirm(`Remove the ${k.name} from the website?`) && set({ combos: c.combos.filter((_, i) => i !== ki) })}>Remove pack</button>
                 </div>
               </div>
             );
@@ -768,7 +768,7 @@ function Website({ d, reload }: { d: Data; reload: () => void }) {
                       <input className="for-field font-bold" aria-label="Question" value={it.q} onChange={(e) => setI({ q: e.target.value })} />
                       <textarea className="for-field for-area-sm" aria-label="Answer" value={it.a} onChange={(e) => setI({ a: e.target.value })} />
                       {it.list && <textarea className="for-field for-area-sm" aria-label="Bullet points, one per line" value={it.list.join("\n")} onChange={(e) => setI({ list: e.target.value.split("\n") })} />}
-                      <div className="flex flex-wrap justify-between gap-2"><Up onUp={() => setG({ items: move(g.items, ii, -1) })} onDown={() => setG({ items: move(g.items, ii, 1) })} /><button type="button" className="for-btn for-btn-ghost !min-h-9 !px-3 text-sm text-[#c2183a]" onClick={() => confirm("Remove this question?") && setG({ items: g.items.filter((_, i) => i !== ii) })}>Remove</button></div>
+                      <div className="flex flex-wrap justify-between gap-2"><Up onUp={() => setG({ items: move(g.items, ii, -1) })} onDown={() => setG({ items: move(g.items, ii, 1) })} /><button type="button" className="for-btn for-btn-ghost !min-h-9 !px-3 text-sm text-[color:var(--error)]" onClick={() => confirm("Remove this question?") && setG({ items: g.items.filter((_, i) => i !== ii) })}>Remove</button></div>
                     </div>
                   );
                 })}
@@ -805,7 +805,7 @@ function Website({ d, reload }: { d: Data; reload: () => void }) {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <label className="flex min-h-11 items-center gap-2 text-sm font-bold"><input type="checkbox" checked={!!r.hidden} onChange={(e) => setR({ hidden: e.target.checked })} /> Hidden</label>
                   <Up onUp={() => set({ reviews: move(c.reviews, ri, -1) })} onDown={() => set({ reviews: move(c.reviews, ri, 1) })} />
-                  <button type="button" className="for-btn for-btn-ghost !min-h-9 !px-3 text-sm text-[#c2183a]" onClick={() => confirm("Delete this review? It goes to Trash when you save.") && set({ reviews: c.reviews.filter((_, i) => i !== ri) })}>Delete</button>
+                  <button type="button" className="for-btn for-btn-ghost !min-h-9 !px-3 text-sm text-[color:var(--error)]" onClick={() => confirm("Delete this review? It goes to Trash when you save.") && set({ reviews: c.reviews.filter((_, i) => i !== ri) })}>Delete</button>
                 </div>
               </div>
             );
@@ -828,7 +828,7 @@ function Reports({ d }: { d: Data }) {
     { label: "Collected", get: (r) => inr(r.collected), raw: (r) => r.collected },
     { label: "Team payouts", get: (r) => inr(r.payouts), raw: (r) => r.payouts },
     { label: "Expenses", get: (r) => inr(r.expenses), raw: (r) => r.expenses },
-    { label: "Profit", get: (r) => <span className={r.profit < 0 ? "text-[#c2183a]" : ""}>{inr(r.profit)}</span>, raw: (r) => r.profit },
+    { label: "Profit", get: (r) => <span className={r.profit < 0 ? "text-[color:var(--error)]" : ""}>{inr(r.profit)}</span>, raw: (r) => r.profit },
     { label: "Sales vs target", get: (r) => `${target ? Math.round((r.sales / target) * 100) : 0}%`, raw: (r) => (target ? Math.round((r.sales / target) * 100) : 0) },
   ];
   return <div className="grid gap-3"><p className="text-sm text-muted-dark">Last 12 months. Sales = price of projects started that month. Profit = collected − team payouts − expenses.</p><List name="Monthly summary" cols={cols} rows={rows} /></div>;
@@ -840,7 +840,7 @@ function Trash({ d, reload }: { d: Data; reload: () => void }) {
     { label: "Item", get: (t) => <b>{t.label}</b>, raw: (t) => t.label },
     { label: "Deleted", get: (t) => `${nice(t.deleted_at)} by ${t.deleted_by}`, raw: (t) => t.deleted_at },
     { label: "Days left", get: (t) => String(left(t)), raw: (t) => left(t) },
-    { label: "Actions", get: (t) => <span className="flex gap-2"><button type="button" className="for-btn for-btn-ghost !min-h-9 !px-3 text-xs" onClick={async () => { const r = await api({ action: "trash.restore", id: t.id }); if (!r.ok) alert(r.error); reload(); }}>Restore</button><button type="button" className="for-btn for-btn-ghost !min-h-9 !px-3 text-xs text-[#c2183a]" onClick={async () => { if (confirm("Delete forever? This cannot be undone.")) { await api({ action: "trash.purge", id: t.id }); reload(); } }}>Delete forever</button></span>, raw: () => "" },
+    { label: "Actions", get: (t) => <span className="flex gap-2"><button type="button" className="for-btn for-btn-ghost !min-h-9 !px-3 text-xs" onClick={async () => { const r = await api({ action: "trash.restore", id: t.id }); if (!r.ok) alert(r.error); reload(); }}>Restore</button><button type="button" className="for-btn for-btn-ghost !min-h-9 !px-3 text-xs text-[color:var(--error)]" onClick={async () => { if (confirm("Delete forever? This cannot be undone.")) { await api({ action: "trash.purge", id: t.id }); reload(); } }}>Delete forever</button></span>, raw: () => "" },
   ];
   return <div className="grid gap-3"><p className="text-sm text-muted-dark">Deleted items stay here for 30 days, then they are removed for good.</p><List name="Trash" cols={cols} rows={d.trash || []} /></div>;
 }
@@ -930,7 +930,7 @@ function Login({ resetToken, note }: { resetToken?: string; note?: string }) {
         {mode === "reset" && <>{field("adm-new", "New password", password, setPassword, show ? "text" : "password", "new-password")}{field("adm-new2", "Type it again", password2, setPassword2, show ? "text" : "password", "new-password")}</>}
         {mode !== "forgot" && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} /> Show password</label>}
         <button className="for-btn for-btn-primary" disabled={busy}>{busy ? "Please wait…" : mode === "login" ? "Log in" : mode === "forgot" ? "Send reset link" : "Save and log in"}</button>
-        {msg && <p role="alert" className={`text-sm font-bold ${msg.ok ? "text-[#0f6b4b]" : "for-error"}`}>{msg.text}</p>}
+        {msg && <p role="alert" className={`text-sm font-bold ${msg.ok ? "text-[color:var(--success)]" : "for-error"}`}>{msg.text}</p>}
       </form>
       {mode !== "reset" && <button type="button" className="mt-4 min-h-11 text-sm font-bold underline" onClick={() => { setMode(mode === "login" ? "forgot" : "login"); setMsg(null); }}>{mode === "login" ? "Forgot password?" : "← Back to login"}</button>}
     </div>

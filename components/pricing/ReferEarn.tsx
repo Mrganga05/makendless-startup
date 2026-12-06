@@ -56,7 +56,7 @@ export default function ReferEarn({ standalone = false }: { standalone?: boolean
     <div id="refer" role="region" aria-labelledby="refer-title" className={`svc-refer scroll-mt-24 ${standalone ? "" : "mt-10 md:mt-14"}`}>
       <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-14">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.3em] text-white">Referrals</p>
+          <p className="section-label">Referrals</p>
           <Title id="refer-title" className="mt-3 text-[clamp(1.9rem,5.5vw,3rem)] font-extrabold leading-tight text-white">Refer and earn</Title>
           <p className="mt-3 text-[clamp(1.25rem,3.4vw,1.75rem)] font-extrabold leading-snug"><span className="pac-accent">You get ₹{REFERRAL.credit}. Your friend gets ₹{REFERRAL.discount}.</span></p>
           <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-white/90">Share your link with a business or creator. When they start a project, they get ₹{REFERRAL.discount} off their first order and you get ₹{REFERRAL.credit} off your next one, {referralRule()}. No limit on referrals.</p>

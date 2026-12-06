@@ -5,6 +5,7 @@ import { servicesOf } from "../../data/pricing";
 import { inr } from "../../lib/pricing";
 import { SERVICES, type ServiceId } from "./serviceIds";
 import { Creator, Get, Loop, Note, Store } from "./MadeScenes";
+import { T, mixHex, rgbaOf } from "../../lib/tokens";
 
 const Bar = ({ text }: { text: string }) => <div className="mf-bar"><i /><i /><i /><em>{text}</em></div>;
 const Frame = ({ tone, note, get, tag, children }: { tone: string; note: string; get: string; tag: string; children: React.ReactNode }) => (
@@ -65,7 +66,7 @@ const Apps = () => (
   <Frame tone="local" note="Our customers order by phone call. We want our own app." get="One app for Android and iPhone." tag="Example app">
     <div className="mf-reels">
       {[["Menu", "/home/bowl.webp", "Fresh bowl", "Add"], ["Cart", "/home/dosa.webp", "2 items", "Pay"], ["Order", "", "On the way", "Call"]].map(([a, img, t, b], k) => (
-        <div key={a} className="mf-phone" style={{ ["--i" as string]: k }}><div className="ms-app"><b>{a}</b>{img ? <img src={img} alt="" /> : <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M0 80 120 40M36 0l18 120" stroke="#fff" strokeWidth="9" /><path d="M60 78c-12-16-18-25-18-35a18 18 0 0 1 36 0c0 10-6 19-18 35Z" fill="#6f45f6" /><circle cx="60" cy="43" r="7" fill="#fff" /></svg>}<em>{t}</em><u>{b}</u></div></div>
+        <div key={a} className="mf-phone" style={{ ["--i" as string]: k }}><div className="ms-app"><b>{a}</b>{img ? <img src={img} alt="" /> : <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M0 80 120 40M36 0l18 120" stroke={T.white} strokeWidth="9" /><path d="M60 78c-12-16-18-25-18-35a18 18 0 0 1 36 0c0 10-6 19-18 35Z" fill={T.violet} /><circle cx="60" cy="43" r="7" fill={T.white} /></svg>}<em>{t}</em><u>{b}</u></div></div>
       ))}
     </div>
   </Frame>
@@ -92,7 +93,7 @@ const Social = () => (
 );
 const Local = () => (
   <Frame tone="local" note="People nearby can't find our shop on the map." get="A complete Google profile and a simple report." tag="Sample profile (GROW is in Beta)">
-    <div className="mf-win"><Bar text="Map search" /><div className="ms-map"><svg viewBox="0 0 330 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="330" height="190" fill="#e6ecf7" /><path d="M0 112 330 70M96 0l34 190M230 0l-16 190" stroke="#fff" strokeWidth="13" /><path d="M140 112l82-8 -6 86h-64z" fill="#cfe9d6" /><g className="ms-pin"><path d="M168 112c-20-26-28-40-28-56a28 28 0 0 1 56 0c0 16-8 30-28 56Z" fill="#6f45f6" /><circle cx="168" cy="56" r="11" fill="#fff" /></g></svg><p><b>Your café</b><em>Open now</em><u>Call</u><u>Directions</u></p></div></div>
+    <div className="mf-win"><Bar text="Map search" /><div className="ms-map"><svg viewBox="0 0 330 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="330" height="190" fill={mixHex(T.mutedDark, T.white, 0.15)} /><path d="M0 112 330 70M96 0l34 190M230 0l-16 190" stroke={T.white} strokeWidth="13" /><path d="M140 112l82-8 -6 86h-64z" fill={T.cyan} /><g className="ms-pin"><path d="M168 112c-20-26-28-40-28-56a28 28 0 0 1 56 0c0 16-8 30-28 56Z" fill={T.violet} /><circle cx="168" cy="56" r="11" fill={T.white} /></g></svg><p><b>Your café</b><em>Open now</em><u>Call</u><u>Directions</u></p></div></div>
     <div className="mf-phone"><img src="/home/dosa.webp" alt="" /><div className="ms-story"><b>Your café</b><em>Photos, timings, menu</em></div></div>
   </Frame>
 );
