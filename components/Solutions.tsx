@@ -71,7 +71,7 @@ export default function Solutions() {
               {solutions.map((x, i) => (
                 <button key={x.id} type="button" {...tabs.tab(i)} className="sol-tab flex w-full items-center justify-center px-2 text-center lg:justify-start lg:gap-4 lg:px-5 lg:py-5 lg:text-left">
                   <span className="sol-tab-bar" aria-hidden="true" />
-                  <span className="hidden text-xs font-bold tabular-nums tracking-[0.14em] opacity-70 lg:block" aria-hidden="true">0{i + 1}</span>
+                  <span className="hidden text-xs font-bold tabular-nums tracking-[0.14em] lg:block" aria-hidden="true">0{i + 1}</span>
                   <span className="min-w-0 lg:flex-1">
                     <span className="block whitespace-nowrap text-sm font-bold lg:whitespace-normal lg:pr-3 lg:text-[18px] lg:font-extrabold lg:leading-tight xl:text-[21px]">{x.label}</span>
                     <span className="mt-1 hidden text-[13px] font-semibold leading-snug text-muted-dark lg:block">{x.hint}</span>
