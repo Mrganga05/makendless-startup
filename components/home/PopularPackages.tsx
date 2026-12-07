@@ -1,23 +1,17 @@
 /* "Popular packages": one card per studio with its real starting price, read from data/pricing.ts (never typed here),
    plus the Creator Pack combo and a link to every service. */
 import Link from "next/link";
-import { combos, COMBOS_ENABLED, servicesOf, studioFrom, STUDIOS } from "../../data/pricing";
+import { combos, COMBOS_ENABLED, growFrom, servicesOf, studioFrom, STUDIOS } from "../../data/pricing";
 import { inr } from "../../lib/pricing";
 import { Arrow } from "../ui";
 
 const ORDER = ["create", "build", "grow"] as const;
 
-/** Lowest monthly GROW plan from the GROW data, if a price is set there. */
-function growFrom() {
-  const prices = (STUDIOS.grow.planned ?? []).map((p) => (p.price ? Number(String(p.price).replace(/[^\d]/g, "")) : 0)).filter((n) => n > 0);
-  return prices.length ? Math.min(...prices) : null;
-}
-
 export default function PopularPackages() {
   const creator = COMBOS_ENABLED ? combos.find((c) => c.id === "creator") : undefined;
   return (
     <section id="packages" data-tone="dark" aria-labelledby="packages-title" className="pkgs bg-ink px-5 text-light md:px-8">
-      <div className="mx-auto max-w-[76rem]">
+      <div className="mx-auto max-w-7xl">
         <p className="section-label">Prices</p>
         <h2 id="packages-title" className="home-h2">Popular packages</h2>
         <ul className="pkgs-grid">
@@ -30,7 +24,7 @@ export default function PopularPackages() {
               <li key={id} className={`pkgs-card pkgs-${id}`}>
                 <p className="pkgs-verb">{s.verb}{s.beta && <span className="pill tag-grow">Beta</span>}</p>
                 <h3 className="pkgs-name">{s.name}</h3>
-                <p className="pkgs-price">{from !== null ? <>From <b>{inr(from)}</b></> : g ? <>Monthly plans from <b>{inr(g)}</b>/month</> : <b>Monthly plans</b>}</p>
+                <p className="pkgs-price">{from !== null ? <>From <b>{inr(from)}</b></> : g ? <>From <b>{inr(g)}/month</b></> : <b>Monthly plans</b>}</p>
                 <ul className="pkgs-items">{items.slice(0, 3).map((t) => <li key={t}>{t}</li>)}</ul>
                 <Link href={s.href} className="pkgs-link">See {s.verb} services <Arrow /></Link>
               </li>

@@ -99,7 +99,7 @@ export default function StartProject() {
     <div className="svc-final">
       <div className="svc-final-main">
         {/* 1. selection */}
-        <section aria-labelledby="sp-sel" className="svc-box">
+        <section aria-labelledby="sp-sel" className="svc-box" data-empty={ready && est.count === 0 ? "true" : undefined}>
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 id="sp-sel" className="svc-h2">Your selection</h2>
             <Link href={editHref} className="for-link text-sm">Edit selection</Link>
@@ -107,7 +107,8 @@ export default function StartProject() {
           {/* before the saved selection is read, the empty state already holds its place (hidden), so nothing below jumps */}
           {!ready || est.count === 0 ? (
             <div className={`mt-3 ${ready ? "" : "invisible"}`} aria-hidden={ready ? undefined : true}>
-              <p className="text-muted-dark">You haven&apos;t selected any services yet. Choose how you&apos;d like to start:</p>
+              <p className="text-lg font-semibold leading-snug text-dark">You haven&apos;t selected any services yet.</p>
+              <p className="mt-1 text-muted-dark">Choose how you&apos;d like to start:</p>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <Link href="/studios" className="for-btn for-btn-primary">Pick services and see prices</Link>
                 <Link href="/contact" className="for-btn for-btn-secondary">Not sure? Write us a brief</Link>

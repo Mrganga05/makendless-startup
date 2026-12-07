@@ -3,7 +3,7 @@ import { loadContent } from "../../lib/content";
 import Link from "next/link";
 import PageShell from "../../components/PageShell";
 import { StudioWorld } from "../../components/StudioPage";
-import { Arrow, BetaBadge, Reveal } from "../../components/ui";
+import { Arrow, BetaBadge } from "../../components/ui";
 import { studios } from "../../data/studios";
 import { GrowInterested, studioFromText, studioServices } from "../../components/Studios";
 import ComboPacks from "../../components/pricing/ComboPacks";
@@ -18,10 +18,9 @@ export default async function Page() {
   return (
     <>
     <PageShell eyebrow="Our three studios" title="Three worlds." accent="Endless possibilities." intro={`Create the content. Build the experience. Grow (${GROW_STATUS}). Each studio has its own team, tools and way of working.`} light>
-      <ul className="grid gap-6 lg:grid-cols-3">
-        {studios.map((s, i) => (
-          <li key={s.id}>
-            <Reveal kind="clip-down" delay={i * 0.1} className="h-full">
+      <ul className="grid gap-6 lg:grid-cols-3 lg:grid-rows-[1fr_auto]">
+        {studios.map((s) => (
+          <li key={s.id} className="grid lg:row-span-2 lg:grid-rows-subgrid">
               <Link href={s.href} className="group flex h-full flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-line transition duration-500 hover:-translate-y-1.5 hover:shadow-[0_40px_80px_-40px_color-mix(in srgb, var(--navy-700) 50%, transparent)]">
                 <StudioWorld id={s.id} className="h-64 p-3 sm:h-72" />
                 <div className="flex flex-1 flex-col p-6 md:p-7">
@@ -41,7 +40,6 @@ export default async function Page() {
                   </span>
                 </div>
               </Link>
-            </Reveal>
             {s.id === "grow" && <div className="stu-more"><GrowInterested /></div>}
           </li>
         ))}

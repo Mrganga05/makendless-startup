@@ -80,7 +80,7 @@ export default function StudioPage({ id }: { id: StudioId }) {
       {/* WHAT YOU SEND, WHAT YOU GET — every service of this studio with its real work (or a marked example) */}
       <ServiceWork studio={id} items={(beta
         ? planned.map((c) => ({ id: c.id, name: c.title, line: c.price ?? "", from: undefined as string | undefined }))
-        : servicesOf(id as StudioKey).map((x) => ({ id: x.id, name: x.name, line: x.line, from: (x.id === "website-care" ? cardPriceText(x) : `Starting from ${inr(startingFrom(x))}`) as string | undefined }))).filter((x) => hasScene(x.id))} />
+        : servicesOf(id as StudioKey).map((x) => ({ id: x.id, name: x.name, line: x.line, from: (x.id === "website-care" ? cardPriceText(x) : `From ${inr(startingFrom(x))}`) as string | undefined }))).filter((x) => hasScene(x.id))} />
 
       {/* SERVICES — CREATE / BUILD: "Services and prices", the selector for this studio only */}
       {!beta && <PricingRegion><Packages studio={id as StudioKey} /></PricingRegion>}

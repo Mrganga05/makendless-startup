@@ -14,7 +14,7 @@ export default async function Page() {
         <div className="for-hero-beam" aria-hidden="true" />
         <div className="relative mx-auto max-w-7xl">
           <Eyebrow>Final step</Eyebrow>
-          <h1 className="for-h1 mt-5 font-extrabold text-light">Start a <span className="prism-text">Project</span></h1>
+          <h1 className="for-h1 mt-5 font-extrabold text-light">Start a <span className="prism-text">project</span></h1>
         </div>
       </section>
       <section data-tone="light" className="bg-paper px-5 py-12 text-dark md:px-8 md:py-16">

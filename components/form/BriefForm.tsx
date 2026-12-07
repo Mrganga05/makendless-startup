@@ -61,6 +61,7 @@ export default function BriefForm({ initial, simulate }: { initial: BriefValues;
   const [brief, setBrief] = useState({ text: "", date: "" });
   const [copyState, copy] = useCopy();
   const summaryRef = useRef<HTMLDivElement>(null);
+  const hp = useRef(""); // hidden field: people never fill it, spam bots do (the server refuses those)
   const failRef = useRef<HTMLDivElement>(null);
   const topRef = useRef<HTMLHeadingElement>(null);
   const focusTop = useRef(false);
@@ -84,6 +85,7 @@ export default function BriefForm({ initial, simulate }: { initial: BriefValues;
   const blurCheck = (k: FieldKey) => { if (v[k].trim()) { const msg = validateField(k, v); if (msg) setErrors((e) => ({ ...e, [k]: msg })); } };
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    hp.current = String(new FormData(e.currentTarget).get("company_website") ?? "");
     e.preventDefault();
     if (status === "loading") return;
     const found = validate(v);
@@ -104,7 +106,7 @@ export default function BriefForm({ initial, simulate }: { initial: BriefValues;
   const goToField = (k: FieldKey) => (e: React.MouseEvent) => { e.preventDefault(); document.getElementById(`bf-${k}`)?.focus(); };
 
   if (status === "ready" || status === "delivered") {
-    return <BriefResult values={v} text={brief.text} dateLabel={brief.date} onSend={() => submitBrief(payloadFields(v), simulate)} onEdit={() => { focusTop.current = true; setStatus("idle"); }} />;
+    return <BriefResult values={v} text={brief.text} dateLabel={brief.date} onSend={() => submitBrief({ ...payloadFields(v), hp: hp.current }, simulate)} onEdit={() => { focusTop.current = true; setStatus("idle"); }} />;
   }
 
   const loading = status === "loading";
@@ -271,6 +273,7 @@ export default function BriefForm({ initial, simulate }: { initial: BriefValues;
             We use these details only to reply to your request. See our <Link href="/privacy" className="for-link">privacy page</Link>.
           </p>
         </div>
+        <input type="text" name="company_website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hp-field" defaultValue="" />
       </form>
 
       <aside aria-label="Your brief so far" className="hidden lg:block">

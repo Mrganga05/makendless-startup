@@ -42,8 +42,27 @@
 .section-label, .cta-eyebrow { font-size: var(--label-fs); font-weight: 700; letter-spacing: var(--label-ls); text-transform: uppercase; color: var(--accent); margin: 0 0 var(--label-gap); }
 .section-label + *, .cta-eyebrow + * { margin-top: 0 !important; }
 
-/* ---- the same space between all sections (the hero and the final scene keep their own layout) ---- */
-main > section:not(:first-child):not(.cta):not(.hx) { padding-block: var(--section-y); }
+/* ---- spacing system: the same space around every section of every page (owner's rules, 2026-12-07) ----
+   every top-level section: --section-y above and below; page heroes keep their own top (room for the header);
+   the final scene (.cta) and the slim referral strip keep their own layout */
+main section:not(section section):not(.cta):not(.refer-strip) { padding-block: var(--section-y); }
+main > section:first-child { padding-top: revert-layer; }
+.hx { padding-bottom: var(--section-y); }
+/* the same side padding and content width everywhere */
+main section:is(.px-4, .px-5):not(section section) { padding-inline: var(--pad-x); }
+/* inside a section: label -> heading 16px (.section-label), heading -> intro 20px, intro -> cards/grids, card gaps */
+main section:not(.hx) :is(h1, h2) + p { margin-top: var(--gap-intro); }
+main section:not(.hx) :is(h1, h2) + p + :is(ul, ol, div):not(:has(> :is(a, button))),
+main section:not(.hx) :is(h1, h2) + :is(ul, ol, .grid) { margin-top: var(--gap-content); }
+main section :is(.grid.gap-4, .grid.gap-5, .grid.gap-6), .pkgs-grid, .pro-compact, .svc-cards, .svc-combos, .trust-list { gap: var(--gap-grid); }
+/* two sections in a row on the same background never blend: a 1px line between them */
+main section[data-tone="dark"] + section[data-tone="dark"]:not(.refer-strip),
+main > section[data-tone="dark"] + div > section[data-tone="dark"]:first-child,
+main > div:has(> section[data-tone="dark"]:last-child) + section[data-tone="dark"] { border-top: 1px solid var(--line); }
+main section[data-tone="light"] + section[data-tone="light"],
+main > section[data-tone="light"] + div > section[data-tone="light"]:first-child,
+main > div:has(> section[data-tone="light"]:last-child) + section[data-tone="light"] { border-top: 1px solid var(--line-light); }
+main:has(> section[data-tone="dark"]:last-child) + footer[data-tone="dark"] { border-top: 1px solid var(--line); }
 
 /* ---- studio cards on their studio gradients: light text on all three (GROW's gradient ends dark too) ---- */
 .stu-grow { --fg: var(--white); --sub: color-mix(in srgb, var(--white) 82%, transparent); --acc: var(--lavender); --acc-ink: var(--navy-800); --line: color-mix(in srgb, var(--white) 24%, transparent); }
@@ -74,6 +93,7 @@ footer[data-tone] { padding-bottom: calc(2.5rem + 3rem + .75rem + 3rem + 1rem + 
 /* ---- phones: card text at least 13px; the Beta tag sits under the GROW name, never on it ---- */
 @media (max-width: 639px) {
   .hx .stu-name, .hx .stu-fromall { font-size: max(.8125rem, 3.05vw); }
+  .hx .stu-fromall { white-space: normal; } /* "From ₹7,999/month" may take two lines in the small GROW card */
   .hx .stu-beta { position: static; justify-self: start; margin-top: .1rem; }
 }
 /* ---- tablets (640-1023px): the three cards in one clean row, nothing cut off ---- */
@@ -156,3 +176,6 @@ footer[data-tone] { padding-bottom: calc(2.5rem + 3rem + .75rem + 3rem + 1rem + 
 
 /* spam trap: invisible to people, filled in by bots (the server then refuses the form) */
 .hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+
+/* ---- /start-project: with nothing selected, the empty state is the first thing to act on ---- */
+.svc-box[data-empty="true"] { box-shadow: inset 0 0 0 2px var(--cyan-ink); }

@@ -1,6 +1,7 @@
 /** Sends the contact-page Start a Project brief to /api/leads (saved in the database + email alert).
  *  Throws on any failure so the form can show the WhatsApp fallback.
  *  DEV-ONLY test switch: /contact?simulate=error makes it throw. */
+import { trackPixel } from "../components/MetaPixel";
 export type Simulate = "error" | undefined;
 const DEV = process.env.NODE_ENV !== "production";
 export function readSimulate(value: string | undefined): Simulate { return DEV && value === "error" ? "error" : undefined; }
@@ -10,5 +11,5 @@ export async function submitBrief(fields: Record<string, string | string[]>, sim
   const r = await fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ source: "contact", ...fields }) });
   const d = (await r.json().catch(() => ({}))) as { ok?: boolean };
   if (!r.ok || !d.ok) throw new Error("save failed");
-  (window as unknown as { fbq?: (...a: unknown[]) => void }).fbq?.("track", "Lead");
+  trackPixel("Lead"); // Meta Pixel + Google Analytics, only when their IDs are set
 }

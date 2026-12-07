@@ -11,7 +11,7 @@ export const metadata: Metadata = pageMeta("About", "Who MAKENDLESS is: one stud
 const pillars = [
   { verb: "CREATE", label: "Video Editing", href: "/create", text: "Reels and Shorts, YouTube videos, ads, podcasts, and motion graphics like logo animations, intros and thumbnails." },
   { verb: "BUILD", label: "Websites and Technology", href: "/build", text: "Business websites, online stores, booking websites, WhatsApp automation, AI Assistant, AI software and mobile apps." },
-  { verb: "GROW", label: "Digital Marketing", href: "", text: "Meta ads, social media and local marketing. Beta - taking first clients." },
+  { verb: "GROW", label: "Digital Marketing", href: "/grow", text: "Meta ads, social media and local marketing. Beta - taking first clients." },
 ];
 
 const fair = [

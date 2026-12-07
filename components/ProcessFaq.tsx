@@ -50,7 +50,7 @@ function Faq() {
 export default function ProcessFaq() {
   return (
     <section id="process" data-tone="light" className="pro-section bg-paper px-5 py-20 text-dark md:px-8 md:py-28" aria-labelledby="proc-title">
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto max-w-7xl">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
           <div>
             <Eyebrow tone="light">{processCopy.eyebrow}</Eyebrow>

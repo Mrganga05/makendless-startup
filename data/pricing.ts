@@ -295,7 +295,7 @@ export const combos: Combo[] = [
     items: [{ id: "business-website", qty: 1 }, { id: "logo-intro-animation", qty: 1 }, { id: "reels-shorts", qty: 4 }], normal: 12794, price: 10999, save: 1795 },
   { id: "creator", name: "Creator Pack", inside: "4 YouTube Videos + 4 Thumbnail Designs + 8 Reels & Shorts",
     items: [{ id: "youtube-videos", qty: 4 }, { id: "thumbnail-design", qty: 4 }, { id: "reels-shorts", qty: 8 }], normal: 19184, price: 15999, monthly: true, save: 3185 },
-  { id: "local-business", name: "Local Business Pack", inside: "Booking Website + AI Booking Assistant + 3 months Website Care Monthly",
+  { id: "local-business", name: "Local Business Pack", inside: "Booking Website + AI Booking Assistant + 3 months of Website Care",
     items: [{ id: "booking-website", qty: 1 }, { id: "ai-booking-assistant", qty: 1 }, { id: "monthly-maintenance", qty: 1 }], normal: 27495, price: 22999, save: 4496 },
   { id: "ai-business", name: "AI Business Pack", inside: "Business Website + AI Chatbot + WhatsApp Automation",
     items: [{ id: "business-website", qty: 1 }, { id: "ai-chatbot", qty: 1 }, { id: "whatsapp-automation", qty: 1 }], normal: 27997, price: 23999, save: 3998 },
@@ -337,7 +337,9 @@ export const REQUIREMENTS_MAX = 500;
 export const careMonthly = () => OPTIONS["monthly-maintenance"]?.price ?? 0;
 /** Referral rule, written once for every referral section and the FAQ. */
 /** Card price text: "from ₹4,999", or "Add-on · ₹1,499/month" for Website Care. */
-export const cardPriceText = (s: Service) => s.id === "website-care" ? `Add-on · ₹${careMonthly().toLocaleString("en-IN")}/month` : `from ₹${startingFrom(s).toLocaleString("en-IN")}`;
+export const cardPriceText = (s: Service) => s.id === "website-care" ? `Add-on · ₹${careMonthly().toLocaleString("en-IN")}/month` : `From ₹${startingFrom(s).toLocaleString("en-IN")}`;
+/** Lowest monthly GROW plan, read from the GROW plans above (₹7,999), or null while no plan has a price. */
+export const growFrom = () => { const p = (STUDIOS.grow.planned ?? []).map((x) => Number(String(x.price ?? "").replace(/[^\d]/g, ""))).filter((n) => n > 0); return p.length ? Math.min(...p) : null; };
 export const referralRule = () => `on projects of ₹${REFERRAL.minTotal.toLocaleString("en-IN")} or more`;
 /** FAQ / copy tokens that always show the current price-file values. */
 export const fillTokens = (t: string) => t

@@ -8,7 +8,6 @@ import { cardPriceText, COPY, optionNames, orderedOptions, REQUIREMENTS_MAX, ser
 import { SAMPLES } from "../data/samples";
 import { estimate, inr, unitLabel } from "../lib/pricing";
 import { useSelection } from "./pricing/state";
-import ReferEarn from "./pricing/ReferEarn";
 import { openChat } from "./ChatWidget";
 import { Reveal, useInView } from "./ui";
 import ServiceScene from "./home/ServiceScenes";
@@ -193,7 +192,7 @@ export default function Packages({ studio }: { studio: StudioKey }) {
                       </span>
                       <span className="svc-card-name">{s.name}</span>
                       <span className="svc-card-line">{s.line}</span>
-                      <span className="svc-card-from">{s.id === "website-care" ? <b>{cardPriceText(s)}</b> : <>Starting from <b>{inr(startingFrom(s))}</b></>}</span>
+                      <span className="svc-card-from">{s.id === "website-care" ? <b>{cardPriceText(s)}</b> : <>From <b>{inr(startingFrom(s))}</b></>}</span>
                       <span className="svc-card-most">Includes: {optionNames(s).slice(0, 2).join(", ")}</span>
                       <span className="svc-card-go" aria-hidden="true">→</span>
                     </button>
@@ -204,7 +203,6 @@ export default function Packages({ studio }: { studio: StudioKey }) {
             </ul>
           )}
         </div>
-        <ReferEarn />
       </div>
     </section>
   );

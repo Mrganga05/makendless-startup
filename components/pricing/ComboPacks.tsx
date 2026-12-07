@@ -26,7 +26,7 @@ export default function ComboPacks() {
                 <h3 className="svc-combo-name">{c.name}</h3>
                 <p className="svc-combo-inside">{c.inside}</p>
                 <p className="svc-combo-price">
-                  <b>{inr(c.price)}{c.monthly ? "/month" : ""}</b> <s aria-label={`Normal price ${inr(c.normal)}`}>{inr(c.normal)}</s>
+                  <b>{inr(c.price)}{c.monthly ? "/month" : ""}</b> <s aria-label={`Normal price ${inr(c.normal)}${c.monthly ? " a month" : ""}`}>{inr(c.normal)}{c.monthly ? "/month" : ""}</s>
                 </p>
                 <p className="svc-combo-save">Save {inr(c.save)}</p>
                 <button type="button" className="for-btn for-btn-primary svc-combo-btn" onClick={() => addCombo(c)} aria-pressed={has}>

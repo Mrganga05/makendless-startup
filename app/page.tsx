@@ -15,7 +15,7 @@ import { loadContent } from "../lib/content";
 export default async function Home() {
   await loadContent();
   /* hero + the three studio cards are one section */
-  const cards = studios.map((s) => ({ id: s.id, verb: s.verb, name: s.name, href: s.href, beta: !!s.beta, from: studioFromText(s.id) ?? (s.beta ? "Monthly plans" : undefined), services: s.id === "build" ? ["Business websites", "Apps & AI assistants", "Automation & website care"].map((name) => ({ name })) : studioServices(s.id, (s.planned ?? []).map((x) => x.title)) }));
+  const cards = studios.map((s) => ({ id: s.id, verb: s.verb, name: s.name, href: s.href, beta: !!s.beta, from: studioFromText(s.id), services: s.id === "build" ? ["Business websites", "Apps & AI assistants", "Automation & website care"].map((name) => ({ name })) : studioServices(s.id, (s.planned ?? []).map((x) => x.title)) }));
   const review = testimonials[0];
   return (
     <>

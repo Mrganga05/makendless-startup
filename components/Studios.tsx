@@ -2,16 +2,21 @@ import Link from "next/link";
 import { studios } from "../data/site";
 import { Arrow, ButtonLink, Eyebrow, KineticHeading } from "./ui";
 import Gateway from "./studios/Gateway";
-import { cardPriceText, GROW_STATUS, servicesOf, studioFrom, type StudioId } from "../data/pricing";
+import { cardPriceText, GROW_STATUS, growFrom, servicesOf, STUDIOS, studioFrom, type StudioId } from "../data/pricing";
 import { inr } from "../lib/pricing";
 
-/* CREATE and BUILD cards list the current priced services; GROW (beta) keeps its plan. */
+/* CREATE and BUILD cards list the current priced services; GROW lists its three monthly plans with their prices. */
 export const studioServices = (id: StudioId, fallback: string[]): { name: string; from?: string }[] => {
   const list = servicesOf(id);
-  return list.length ? list.map((s) => ({ name: s.name, from: cardPriceText(s) })) : fallback.map((name) => ({ name }));
+  if (list.length) return list.map((s) => ({ name: s.name, from: cardPriceText(s) }));
+  const plans = STUDIOS[id].planned ?? [];
+  return plans.length ? plans.map((p) => ({ name: p.title, from: p.price })) : fallback.map((name) => ({ name }));
 };
-/** "From ₹399" for a studio (lowest price in data/pricing.ts), or undefined for GROW. */
-export const studioFromText = (id: StudioId) => { const n = studioFrom(id); return n === null ? undefined : `From ${inr(n)}`; };
+/** "From ₹399" for a studio (lowest price in data/pricing.ts); GROW: "From ₹7,999/month" (its lowest monthly plan). */
+export const studioFromText = (id: StudioId) => {
+  if (id === "grow") { const g = growFrom(); return g === null ? undefined : `From ${inr(g)}/month`; }
+  const n = studioFrom(id); return n === null ? undefined : `From ${inr(n)}`;
+};
 
 /** GROW card button: opens the Start a Project form (contact brief) with GROW selected. */
 export const GrowInterested = () => <ButtonLink href="/contact?service=grow" tone="light" className="w-full sm:w-auto">I&apos;m interested <Arrow /></ButtonLink>;
