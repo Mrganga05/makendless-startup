@@ -83,7 +83,7 @@ export default function FinalCta() {
           Tell us what you&rsquo;re building. We&rsquo;ll help you take the next step.
         </p>
         <div className="cta-action mt-8 sm:mt-10">
-          <MagneticLink href="/start-project">Start a Project</MagneticLink>
+          <MagneticLink href="/start-project">Start a project</MagneticLink>
         </div>
       </div>
     </section>

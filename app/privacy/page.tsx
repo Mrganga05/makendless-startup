@@ -13,7 +13,7 @@ const lead = `MAKENDLESS ("we", "us") is a creative and technology studio based 
 const sections: LegalSection[] = [
   { id: "collect", title: "1. Information we collect", body: [
     { h: "Information you give us" },
-    "We collect your name, WhatsApp number and messages through the Start a Project form, the contact brief, the referral form (Refer and earn) and our AI chatbot (the MAKENDLESS Assistant). This includes:",
+    "We collect your name, WhatsApp number and messages through the Start a project form, the contact brief, the referral form (Refer and earn) and our AI chatbot (the MAKENDLESS Assistant). This includes:",
     [
       "Your name and WhatsApp number, and your email if you share it",
       "The services you select, your requirements, and any messages you send us",
@@ -25,7 +25,7 @@ const sections: LegalSection[] = [
     { h: "Payment information" },
     ["We record what you paid and when. Card, UPI and bank details are handled by our payment provider. We never see or store them."],
     { h: "Information collected automatically" },
-    ["We use Meta Pixel to measure how well our ads work. It records visits and form sends on our website (not on our team dashboard). See [Meta's Privacy Policy](https://www.facebook.com/privacy/policy/)."],
+    ["We use Google Analytics and the Meta Pixel to measure visits to our website and how well our ads work. They set cookies in your browser and record page visits and form sends (never on our team dashboard). See [Meta's Privacy Policy](https://www.facebook.com/privacy/policy/) and [Google's Privacy Policy](https://policies.google.com/privacy)."],
   ] },
   { id: "use", title: "2. How we use your information", body: [
     [
@@ -97,7 +97,7 @@ export default async function Page() {
         <LegalSections lead={lead} sections={sections} />
         <aside className="h-fit rounded-[1.75rem] bg-white p-7 ring-1 ring-line lg:sticky lg:top-24">
           <p className="text-[15px] leading-relaxed text-muted-dark">Questions about your information, or want to use your rights? Email {O.email} or message us on WhatsApp at {O.whatsapp}.</p>
-          <ButtonLink href="/start-project" tone="light" className="mt-5">Start a Project</ButtonLink>
+          <ButtonLink href="/start-project" tone="light" className="mt-5">Start a project</ButtonLink>
         </aside>
       </div>
     </PageShell>

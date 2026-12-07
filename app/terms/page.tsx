@@ -106,11 +106,11 @@ export default async function Page() {
           <nav aria-label="Terms contents">
             <ol className="mt-3 space-y-1 text-[15px] text-muted-dark">
               {sections.map((s) => (
-                <li key={s.id}><a href={`#${s.id}`} className="inline-flex min-h-8 items-center hover:text-violet">{s.title}</a></li>
+                <li key={s.id}><a href={`#${s.id}`} className="inline-flex min-h-11 items-center hover:text-violet">{s.title}</a></li>
               ))}
             </ol>
           </nav>
-          <ButtonLink href="/start-project" tone="light" className="mt-5">Start a Project</ButtonLink>
+          <ButtonLink href="/start-project" tone="light" className="mt-5">Start a project</ButtonLink>
         </aside>
         <LegalSections lead={lead} sections={sections} />
       </div>

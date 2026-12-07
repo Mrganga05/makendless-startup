@@ -87,9 +87,10 @@
 }
 
 /* HOME HERO (2026-12): heading left, colour panel with one live 3D device right, three cards that change the theme. See components/home/Hero.tsx */
-@property --hp { syntax: "<color>"; inherits: false; initial-value: var(--cyan); }
-@property --h1 { syntax: "<color>"; inherits: false; initial-value: var(--cyan); }
-@property --h2 { syntax: "<color>"; inherits: false; initial-value: var(--cyan); }
+/* @property needs a literal start value (var() is not allowed here): #22D3EE is the --cyan token */
+@property --hp { syntax: "<color>"; inherits: false; initial-value: #22D3EE; }
+@property --h1 { syntax: "<color>"; inherits: false; initial-value: #22D3EE; }
+@property --h2 { syntax: "<color>"; inherits: false; initial-value: #22D3EE; }
 .hx { --font-text: var(--font-fig); font-family: var(--font-fig), sans-serif; --e: cubic-bezier(.22,.8,.2,1); --spring: linear(0,.009,.035 2.1%,.141 4.4%,.723 12.9%,.938 16.7%,1.017 20.5%,1.041 24.3%,1.046 28%,1.033 35%,1.008 46%,1.001 55%,1); --pi: color-mix(in srgb, var(--cyan) 10%, var(--navy-900)); overflow: clip; }
 .hx[data-focus="1"] { --pi: var(--white); } .hx[data-focus="2"] { --pi: color-mix(in srgb, var(--violet) 15%, var(--navy-900)); }
 .hx :is(.hx-y, .hx-b2, .hx-dots i) { --hp: var(--cyan); --h1: var(--cyan); --h2: var(--cyan); transition: --hp 1.1s var(--e), --h1 1.1s var(--e), --h2 1.1s var(--e), background-color .35s, transform .35s var(--e), width .5s var(--e); }

@@ -25,7 +25,7 @@ export default function WorkPage() {
             <p className="mt-2 max-w-lg text-[17px] text-muted-dark">Pick your services, see the price straight away, and we confirm everything on WhatsApp within 24 hours.</p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <ButtonLink href="/start-project" tone="light">Start a Project <Arrow /></ButtonLink>
+            <ButtonLink href="/start-project" tone="light">Start a project <Arrow /></ButtonLink>
             <ButtonLink href="/studios" variant="secondary" tone="light">See services and prices</ButtonLink>
           </div>
         </div>

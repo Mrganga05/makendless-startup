@@ -13,9 +13,11 @@ export function Loop({ src, poster, from = 0, len = 0 }: { src: string; poster?:
     const seek = () => { if (from && v.currentTime < from) v.currentTime = from; };
     const step = () => { if (len && v.currentTime > from + len) v.currentTime = from; };
     v.addEventListener("loadedmetadata", seek); v.addEventListener("timeupdate", step);
+    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting && !v.getAttribute("src")) { v.src = src; v.preload = "auto"; } }, { rootMargin: "600px 0px" });
+    near.observe(v);
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { if (!v.getAttribute("src")) v.src = src; v.play().catch(() => {}); } else v.pause(); }, { threshold: 0.05 });
     io.observe(v);
-    return () => { io.disconnect(); v.removeEventListener("loadedmetadata", seek); v.removeEventListener("timeupdate", step); };
+    return () => { near.disconnect(); io.disconnect(); v.removeEventListener("loadedmetadata", seek); v.removeEventListener("timeupdate", step); };
   }, [src, from, len]);
   return <video ref={ref} poster={poster} muted loop playsInline preload="none" tabIndex={-1} />;
 }
@@ -27,7 +29,7 @@ export function Creator() {
     <div className="mf mf-creator">
       <Note text="I recorded a one hour podcast. I need reels from it." />
       <div className="mf-art">
-        <div className="mf-strip">{[0, 1, 2, 3, 4, 5, 6, 0, 1, 2, 4, 6].map((i, k) => <img key={k} src={`/home/raw-${i}.webp`} alt="" />)}<b className="c1" /><b className="c2" /><b className="c3" /><i /></div>
+        <div className="mf-strip">{[0, 1, 2, 3, 4, 5, 6, 0, 1, 2, 4, 6].map((i, k) => <img width={270} height={480} key={k} src={`/home/raw-${i}.webp`} alt="" loading="lazy" decoding="async" />)}<b className="c1" /><b className="c2" /><b className="c3" /><i /></div>
         <div className="mf-reels">
           {([[0, 4.3, 0], [4.6, 4.2, 2], [9.1, 4.4, 5]] as const).map(([f, l, p], k) => <div key={k} className="mf-phone" style={{ ["--i" as string]: k }}><Loop src="/hero/reel-edit.mp4" poster={`/home/edit-${p}.webp`} from={f} len={l} /></div>)}
         </div>
@@ -45,7 +47,7 @@ function Local() {
         <div className="mf-win">
           <div className="mf-bar"><i /><i /><i /><em>yourcafe.in</em></div>
           <div className="mf-cafe">
-            <img src="/home/bowl.webp" alt="" />
+            <img loading="lazy" decoding="async" width={720} height={600} src="/home/bowl.webp" alt="" />
             <div><b>Table for two?</b><p><s>6:30</s><s className="on">7:00</s><s>7:30</s></p><u>Book a table</u></div>
           </div>
           <svg className="mf-cur" viewBox="0 0 20 24" aria-hidden="true"><path d="M2 1v18l5-4 3 7 3-1.4-3-6.8h7z" fill={T.white} stroke={T.navy800} strokeWidth="1.6" strokeLinejoin="round" /></svg>
@@ -66,7 +68,7 @@ function Startup() {
         <div className="mf-win">
           <div className="mf-bar"><i /><i /><i /><em>yourapp.in</em></div>
           <div className="mf-launch"><b>Your idea, in one clear line.</b><p>What it does, who it is for, and one button to join.</p><u>Join the launch list</u><div><s>What</s><s>Who</s><s>Why</s></div></div>
-          <div className="mf-wire"><img src="/home/sk-web-b.svg" alt="" /></div><i className="mf-line" />
+          <div className="mf-wire"><img loading="lazy" decoding="async" width={512} height={320} src="/home/sk-web-b.svg" alt="" /></div><i className="mf-line" />
         </div>
         <div className="mf-phone mf-film">
           <div><svg viewBox="0 0 100 80" aria-hidden="true"><path pathLength={1} d="M6 44C20 8 46 8 40 34S8 62 26 66 84 10 66 16 44 70 70 64 88 44 96 30" /></svg><b>Today it looks like this.</b></div>
@@ -87,9 +89,9 @@ export function Store() {
       <div className="mf-art">
         <div className="mf-win">
           <div className="mf-bar"><i /><i /><i /><em>sevenhillsglobalpvtltd.com</em></div>
-          <div className="mf-shop"><img src="/home/site-sevenhills.webp" alt="" /><img src="/home/catalogue.webp" alt="" /></div>
+          <div className="mf-shop"><img loading="lazy" decoding="async" width={720} height={1350} src="/home/site-sevenhills.webp" alt="" /><img loading="lazy" decoding="async" width={760} height={929} src="/home/catalogue.webp" alt="" /></div>
         </div>
-        <div className="mf-phone"><img src="/home/mob-sevenhills.webp" alt="" /></div>
+        <div className="mf-phone"><img loading="lazy" decoding="async" width={260} height={443} src="/home/mob-sevenhills.webp" alt="" /></div>
         <div className="mf-wa shop"><i /><span><b>New enquiry</b>Please send the price list</span></div>
       </div>
       <Get>A catalogue people can browse and enquire from.</Get>

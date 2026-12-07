@@ -179,7 +179,7 @@ export function DemoCaption({ kind = "concept", tone = "dark", className = "", s
   if (real) {
     const body = <><span className="h-1.5 w-1.5 rounded-full bg-[var(--whatsapp)]" aria-hidden="true" />{inLink ? "Real work inside" : "See our real work"}{!inLink && <span aria-hidden="true">{real.startsWith("/") ? " →" : " ↗"}</span>}</>;
     if (inLink) return <span className={pill}>{body}</span>;
-    const cls = `${pill} min-h-8 underline-offset-2 hover:underline`;
+    const cls = `${pill} min-h-11 underline-offset-2 hover:underline`;
     return real.startsWith("/")
       ? <Link href={real} className={cls}>{body}</Link>
       : <a href={real} target="_blank" rel="noopener noreferrer" className={cls}>{body}<span className="sr-only"> (opens in a new tab)</span></a>;

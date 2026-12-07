@@ -6,7 +6,7 @@ import { T, mixHex, rgbaOf } from "../lib/tokens";
 
 const cols: { title: string; links: { label: string; href: string; beta?: boolean }[] }[] = [
   { title: "Services", links: [{ label: "CREATE", href: "/create" }, { label: "BUILD", href: "/build" }, { label: "GROW", href: "/grow", beta: true }, { label: "All services", href: "/studios" }, { label: "Our work", href: "/work" }] },
-  { title: "Company", links: [{ label: "About", href: "/about" }, { label: "FAQ", href: "/faq" }, { label: "Refer & Earn", href: "/#refer" }, { label: "Contact", href: "/contact" }] },
+  { title: "Company", links: [{ label: "About", href: "/about" }, { label: "FAQ", href: "/faq" }, { label: "Refer & Earn", href: "/refer" }, { label: "Contact", href: "/contact" }] },
   { title: "Legal", links: [{ label: "Privacy", href: "/privacy" }, { label: "Terms", href: "/terms" }] },
 ];
 

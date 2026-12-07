@@ -38,7 +38,7 @@ export default function StudioPage({ id }: { id: StudioId }) {
      GROW (beta) lists its three service cards with monthly prices, then the combo and terms. */
   const planned = s.planned ?? [];
   const steps = processFor(id);
-  /* GROW: every "I'm interested" opens the Start a Project form (contact brief) with GROW selected. */
+  /* GROW: every "I'm interested" opens the Start a project form (contact brief) with GROW selected. */
   const interested = `/contact?service=${id}`;
   return (
     <>
@@ -64,7 +64,7 @@ export default function StudioPage({ id }: { id: StudioId }) {
               </p>
             )}
             <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink href={beta ? interested : "/start-project"}>{beta ? "I'm interested" : "Start a Project"} <Arrow /></ButtonLink>
+              <ButtonLink href={beta ? interested : "/start-project"}>{beta ? "I'm interested" : "Start a project"} <Arrow /></ButtonLink>
               <ButtonLink href="#services" variant="secondary">See services</ButtonLink>
             </div>
           </div>
@@ -192,7 +192,7 @@ export default function StudioPage({ id }: { id: StudioId }) {
               {beta ? "Tell us about your business and we'll reply on WhatsApp with a plan and the monthly price." : "Tell us what you're building, or pick your services and see the price and delivery time straight away."}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink href={beta ? interested : "/start-project"} tone="light">{beta ? "I'm interested" : "Start a Project"} <Arrow /></ButtonLink>
+              <ButtonLink href={beta ? interested : "/start-project"} tone="light">{beta ? "I'm interested" : "Start a project"} <Arrow /></ButtonLink>
               {!beta && <a href="#services" className="inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-ink/25 px-6 py-3 text-[15px] font-bold text-dark transition duration-200 hover:border-ink hover:bg-ink/5 active:scale-[.96]">See prices</a>}
             </div>
           </div>

@@ -1,5 +1,5 @@
 "use client";
-/* Final "Start a Project" page: selection, savings, total, requirements, combined checklist, form, payment terms. */
+/* Final "Start a project" page: selection, savings, total, requirements, combined checklist, form, payment terms. */
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { COPY, OPTIONS, SERVICES } from "../../data/pricing";
@@ -63,7 +63,7 @@ export default function StartProject() {
     e.preventDefault();
     const errs: typeof errors = {};
     if (name.trim().length < 2) errs.name = "Please enter your name.";
-    if (!phoneOk) errs.phone = "Please enter a 10-digit WhatsApp number.";
+    if (!phoneOk) errs.phone = "Please enter a 10-digit Indian WhatsApp number (it starts with 6, 7, 8 or 9).";
     setErrors(errs);
     if (errs.name || errs.phone) { document.getElementById(errs.name ? "sp-name" : "sp-phone")?.focus(); return; }
     setStatus("sending");
@@ -87,7 +87,7 @@ export default function StartProject() {
   if (status === "done" && done) {
     return (
       <div className="svc-thanks" role="status">
-        <p className="text-[clamp(1.6rem,5vw,2.6rem)] font-extrabold leading-tight">Thanks, {done.name}! Our team will message you on WhatsApp within 24 hours.</p>
+        <p className="text-[clamp(1.6rem,5vw,2.6rem)] font-extrabold leading-tight">Thanks, {done.name}! We'll message you on WhatsApp within 24 hours.</p>
         {done.code && <p className="mt-4 text-lg font-bold text-[color:var(--success)]">Referral code {done.code} applied: ₹500 off.</p>}
         <Link href="/" className="for-btn for-btn-secondary mt-8">Back to home</Link>
       </div>
@@ -193,9 +193,9 @@ export default function StartProject() {
           <label htmlFor="sp-notes" className="svc-h4">{COPY.requirementsLabel}</label>
           <textarea id="sp-notes" className="for-field for-area-sm" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Deadline, budget, reference websites or videos you like" maxLength={1000} />
         </div>
-        <input type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" value={hp} onChange={(e) => setHp(e.target.value)} />
+        <input type="text" name="company_website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hp-field" value={hp} onChange={(e) => setHp(e.target.value)} />
         <button type="submit" className="for-btn for-btn-primary for-btn-lg" disabled={status === "sending"} data-loading={status === "sending"}>
-          {status === "sending" ? <><span className="for-spinner" aria-hidden="true" />Sending…</> : "Start a Project"}
+          {status === "sending" ? <><span className="for-spinner" aria-hidden="true" />Sending…</> : "Start a project"}
         </button>
 
         {status === "failed" && (

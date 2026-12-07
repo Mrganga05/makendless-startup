@@ -49,3 +49,110 @@ main > section:not(:first-child):not(.cta):not(.hx) { padding-block: var(--secti
 .stu-grow { --fg: var(--white); --sub: color-mix(in srgb, var(--white) 82%, transparent); --acc: var(--lavender); --acc-ink: var(--navy-800); --line: color-mix(in srgb, var(--white) 24%, transparent); }
 .stu-grow .stu-body { text-shadow: 0 1px 2px color-mix(in srgb, var(--navy-900) 35%, transparent); }
 .stu-grow .stu-cap > span { background: color-mix(in srgb, var(--navy-900) 45%, transparent); color: var(--white); }
+
+/* ---- page width: every slider keeps its overflow inside itself (the page is never wider than the screen) ---- */
+.slider, .hx .h3-cards, .sol-root, .sw { min-width: 0; max-width: 100%; }
+.slider { overflow: clip; overflow-clip-margin: 1rem; }
+
+/* ---- floating WhatsApp + assistant: 48px, 12px apart, above the phone's home bar; hidden while the menu is open ---- */
+.wa-float, .mk-chat-fab { width: 3rem; height: 3rem; min-width: 3rem; padding: 0; justify-content: center; }
+.wa-float { bottom: calc(1rem + env(safe-area-inset-bottom, 0px) + var(--svc-bar-h, 0px) + var(--dock-lift, 0px)); }
+.mk-chat-fab { bottom: calc(1rem + env(safe-area-inset-bottom, 0px) + var(--svc-bar-h, 0px) + var(--dock-lift, 0px) + 3rem + .75rem); }
+.mk-chat-fab--solo { bottom: calc(1rem + env(safe-area-inset-bottom, 0px) + var(--svc-bar-h, 0px) + var(--dock-lift, 0px)); }
+.wa-float-label { display: none; }
+html[data-menu-open] :is(.wa-float, .mk-chat-fab) { display: none; }
+/* room at the end of every page, so the two buttons never sit on the last lines of the footer */
+footer[data-tone] { padding-bottom: calc(2.5rem + 3rem + .75rem + 3rem + 1rem + env(safe-area-inset-bottom, 0px)); }
+/* pictures inside slider cards are positioned inside their own card, so they never stretch the page */
+.slider-list, .slider-item { position: relative; }
+
+/* ---- hero studio cards: BUILD shows three bullets like CREATE and GROW ---- */
+.h3 .stu-build .stu-svc { display: grid; gap: 1px; }
+.h3 .stu-build .stu-svc li { display: flex; }
+.h3 .stu-build .stu-svc li::before { border-radius: 50%; background: var(--white); box-shadow: none; }
+
+/* ---- phones: card text at least 13px; the Beta tag sits under the GROW name, never on it ---- */
+@media (max-width: 639px) {
+  .hx .stu-name, .hx .stu-fromall { font-size: max(.8125rem, 3.05vw); }
+  .hx .stu-beta { position: static; justify-self: start; margin-top: .1rem; }
+}
+/* ---- tablets (640-1023px): the three cards in one clean row, nothing cut off ---- */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .hx .h3-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin: 1rem 1.25rem 0; padding: 0; overflow: visible; scroll-snap-type: none; align-items: stretch; }
+  .hx .stu-item, .hx .stu-item:hover, .hx .stu-item:focus-within { flex: none; min-width: 0; display: flex; }
+  .hx .stu-gate { flex: 1; display: flex; } .hx .stu-panel { flex: 1; display: block; height: auto; min-height: 0; }
+  .hx .stu-stage, .hx .stu-cap { display: none; }
+  .hx .stu-body { display: flex; flex-direction: column; height: 100%; padding: 1rem 1rem .75rem; }
+  .hx .stu-verb { font-size: 1.35rem; } .hx .stu-name { white-space: normal; font-size: .9375rem; } .hx .stu-fromall { font-size: .875rem; }
+  .hx .stu-svc { display: grid !important; gap: 2px; margin-top: .5rem; font-size: .8125rem; line-height: 1.35; } .hx .stu-svc li { display: flex !important; }
+  .hx .stu-cta { margin-top: auto; padding-top: .6rem; min-height: 2.75rem; } .hx .stu-cta-label { font-size: .8125rem; white-space: normal; }
+  .hx-dots { display: none; }
+}
+
+/* ---- labels on the purple sections are white (cyan on purple is hard to read) ---- */
+.pac-band, .svc-refer { --accent: var(--white); }
+.pac-band .pac-accent, .svc-refer .pac-accent { color: var(--cyan); }
+
+/* ---- tap areas: at least 44 x 44 on phones and tablets ---- */
+@media (max-width: 1023px) {
+  .hx-pause { width: 2.75rem; height: 2.75rem; background: transparent; }
+  .hx-pause::before { content: ""; position: absolute; inset: .4rem; border-radius: 50%; background: var(--white); box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--navy-900) 60%, transparent); }
+  .hx-pause svg { position: relative; }
+  .reel-tool, .work-grid-tight .reel-tool { width: 2.75rem; height: 2.75rem; }
+  /* links inside sentences: a taller touch area without moving the text */
+  :is(p, li, span, small, dd, label) > a:not([class*="flex"]):not([class*="block"]):not([class*="grid"]):not(.btn) { padding-block: .85rem; margin-block: -.85rem; }
+  .for-link { padding-block: .85rem; margin-block: -.85rem; }
+}
+@media (max-width: 639px) { .hx .stu-gate .stu-svc { display: none !important; } }
+
+/* ---- trust strip (data/trust.ts): one row, 2 x 2 on phones ---- */
+.trust { padding-block: 1.75rem; border-top: 1px solid var(--line); }
+.trust-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; text-align: center; }
+.trust-list b { display: block; font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 900; letter-spacing: -.02em; color: var(--white); }
+.trust-list span { font-size: .875rem; color: var(--muted-dark); }
+@media (max-width: 639px) { .trust-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---- studio tags (testimonials, packages) ---- */
+.tag-create { background: color-mix(in srgb, var(--cyan) 16%, transparent); color: var(--accent-create); }
+.tag-build { background: color-mix(in srgb, var(--violet) 16%, transparent); color: var(--violet); }
+.tag-grow { background: color-mix(in srgb, var(--lavender) 22%, transparent); color: var(--accent-grow); }
+[data-tone="dark"] .tag-build { color: var(--lavender); }
+.quote-card { border-radius: var(--radius-card); padding: var(--pad-card); background: var(--white); border: 1px solid var(--line-light); }
+
+/* ---- popular packages ---- */
+.pkgs-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 2rem; }
+@media (max-width: 1023px) { .pkgs-grid { grid-template-columns: minmax(0, 1fr); } }
+.pkgs-card { display: flex; flex-direction: column; border-radius: var(--radius-card); padding: var(--pad-card); border: 1px solid var(--line); background: var(--navy-700); }
+.pkgs-create { background: var(--grad-create); } .pkgs-build { background: var(--grad-build); } .pkgs-grow { background: var(--grad-grow); }
+.pkgs-verb { display: flex; align-items: center; gap: .5rem; font-size: 1.35rem; font-weight: 900; letter-spacing: .02em; }
+.pkgs-create .pkgs-verb { color: var(--cyan); } .pkgs-build .pkgs-verb, .pkgs-grow .pkgs-verb { color: var(--white); }
+.pkgs-name { margin-top: .2rem; font-size: 1.05rem; font-weight: 700; }
+.pkgs-price { margin-top: .9rem; font-size: 1rem; color: color-mix(in srgb, var(--white) 85%, transparent); } .pkgs-price b { color: var(--white); font-size: 1.35rem; font-weight: 900; }
+.pkgs-items { margin-top: .9rem; display: grid; gap: .3rem; font-size: .9375rem; color: color-mix(in srgb, var(--white) 88%, transparent); }
+.pkgs-items li::before { content: ""; display: inline-block; width: .4rem; height: .4rem; margin-right: .55rem; border-radius: 50%; background: currentColor; vertical-align: middle; }
+.pkgs-link { margin-top: auto; padding-top: 1.1rem; display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; font-weight: 600; color: var(--white); }
+.pkgs-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.pkgs-foot { margin-top: 1.5rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
+.pkgs-combo { max-width: 46rem; color: var(--muted-dark); line-height: 1.5; } .pkgs-combo b { color: var(--white); }
+.pkgs-grow .pkgs-items, .pkgs-grow .pkgs-price { text-shadow: 0 1px 2px color-mix(in srgb, var(--navy-900) 35%, transparent); }
+
+/* ---- referral strip between the final call to action and the footer ---- */
+.refer-strip { padding-block: 1.25rem; }
+.refer-strip-text { font-size: 1.0625rem; font-weight: 700; color: var(--white); }
+
+/* ---- How we work: four compact step cards in one row (a short list on phones) ---- */
+.pro-compact { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-top: 2rem; counter-reset: none; }
+.pro-card { border-radius: var(--radius-card); padding: var(--pad-card); background: var(--white); border: 1px solid var(--line-light); }
+.pro-num { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--navy-700); color: var(--white); font-size: .8125rem; font-weight: 700; }
+.pro-card .pro-title { margin-top: .9rem; font-size: 1.15rem; font-weight: 700; }
+.pro-card .pro-text { margin-top: .35rem; font-size: .9375rem; line-height: 1.5; color: var(--muted-light); }
+@media (max-width: 1023px) { .pro-compact { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 639px) {
+  .pro-compact { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 1.25rem; border-top: 1px solid var(--line-light); }
+  .pro-card { display: grid; grid-template-columns: 2rem minmax(0, 1fr); column-gap: .9rem; border: 0; border-bottom: 1px solid var(--line-light); border-radius: 0; background: transparent; padding: 1rem 0; }
+  .pro-card .pro-num { grid-row: span 2; } .pro-card .pro-title { margin-top: .2rem; }
+}
+.pkgs-verb .pill { background: var(--navy-700); color: var(--lavender); }
+
+/* spam trap: invisible to people, filled in by bots (the server then refuses the form) */
+.hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }

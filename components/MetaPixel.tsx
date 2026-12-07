@@ -7,12 +7,16 @@ import { useEffect } from "react";
 
 const ID = (process.env.NEXT_PUBLIC_META_PIXEL_ID || "").trim();
 type Fbq = ((...a: unknown[]) => void) & { callMethod?: (...a: unknown[]) => void; queue?: unknown[]; push?: unknown; loaded?: boolean; version?: string };
-type W = Window & { fbq?: Fbq; _fbq?: Fbq };
+type W = Window & { fbq?: Fbq; _fbq?: Fbq; gtag?: (...a: unknown[]) => void };
+/* the same moment as a Google Analytics 4 event (components/GoogleAnalytics.tsx) */
+const GA: Record<string, string> = { Lead: "generate_lead", Contact: "contact", ViewContent: "view_item" };
 
 /** Send a standard Meta event. Safe to call anywhere: does nothing when the pixel isn't loaded. */
 export function trackPixel(event: string, params?: Record<string, unknown>) {
   const w = window as W;
-  if (w.fbq && !location.pathname.startsWith("/admin")) w.fbq("track", event, params);
+  if (location.pathname.startsWith("/admin")) return;
+  if (w.fbq) w.fbq("track", event, params);
+  if (w.gtag && GA[event]) w.gtag("event", GA[event], params);
 }
 
 function load() {
@@ -29,12 +33,11 @@ function load() {
 
 export default function MetaPixel() {
   const path = usePathname() || "/";
-  const off = !ID || path.startsWith("/admin");
+  const off = path.startsWith("/admin");
 
   useEffect(() => {
     if (off) return;
-    load();
-    trackPixel("PageView");
+    if (ID) { load(); trackPixel("PageView"); }
     if (/^\/(create|build|grow)\/?$/.test(path)) trackPixel("ViewContent", { content_name: path.slice(1).toUpperCase() });
   }, [path, off]);
 

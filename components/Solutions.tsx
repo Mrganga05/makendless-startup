@@ -112,8 +112,8 @@ export default function Solutions() {
               </div>
               <div style={{ ["--i" as string]: 1 }}>
                 <div className="flex flex-wrap gap-3">
-                  <ButtonLink href="/start-project" tone="light" className="max-[400px]:flex-1 max-[400px]:px-4">Start a Project</ButtonLink>
-                  <ButtonLink href={primary.href} variant="secondary" tone="light" className="max-[400px]:flex-1 max-[400px]:px-4">Explore Services<span className="sr-only">: {primary.verb}, {primary.name}</span> <Arrow /></ButtonLink>
+                  <ButtonLink href="/start-project" tone="light" className="max-[400px]:flex-1 max-[400px]:px-4">Start a project</ButtonLink>
+                  <ButtonLink href={primary.href} variant="secondary" tone="light" className="max-[400px]:flex-1 max-[400px]:px-4">Explore services<span className="sr-only">: {primary.verb}, {primary.name}</span> <Arrow /></ButtonLink>
                 </div>
                 <ul key={`s${s.id}`} className="mf-links" aria-label={`Services for a ${s.label.toLowerCase()}`}>
               {[...s.services, ...(s.later ? [s.later] : [])].map((sv) => (

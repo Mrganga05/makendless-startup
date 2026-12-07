@@ -1,12 +1,12 @@
 /* Referral helpers shared by browser and server. */
 import { REFERRAL } from "../data/pricing";
 
-/** 10-digit Indian mobile from any input ("+91 98765 43210", "098765..."), or "" if it isn't one. */
+/** 10-digit Indian mobile (starts with 6, 7, 8 or 9) from any input ("+91 98765 43210", "098765..."), or "" if it isn't one. */
 export function normalizePhone(v: string) {
   let d = String(v || "").replace(/\D/g, "");
   if (d.length === 12 && d.startsWith("91")) d = d.slice(2);
   if (d.length === 11 && d.startsWith("0")) d = d.slice(1);
-  return /^\d{10}$/.test(d) ? d : "";
+  return /^[6-9]\d{9}$/.test(d) ? d : "";
 }
 
 export const normalizeCode = (v: string) => String(v || "").trim().toUpperCase().replace(/\s+/g, "");

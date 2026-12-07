@@ -1,44 +1,24 @@
 "use client";
 /* Homepage section 6 — How we work + FAQ. Light paper, calm. Styles: app/styles/process.css (.pro-*). */
 import Link from "next/link";
-import { useId, useState, type CSSProperties } from "react";
+import { useId, useState } from "react";
 import { homeFaqs, process, processCopy } from "../data/process";
 import { fillTokens } from "../data/pricing";
 import { Bullets } from "./Prose";
-import { Arrow, ButtonLink, Eyebrow, KineticHeading, Reveal, useReducedMotion } from "./ui";
-import { StepVignette } from "./process/Vignettes";
-import { useJourneyProgress } from "./process/useJourneyProgress";
+import { Arrow, ButtonLink, Eyebrow, KineticHeading, Reveal } from "./ui";
 
-function Journey() {
-  const reduced = useReducedMotion();
-  const { ref, reached, live } = useJourneyProgress(!reduced, process.length);
+/* the four steps as one compact row of cards (a short list on phones) */
+function Steps() {
   return (
-    <div ref={ref} className={`pro-journey ${live ? "pro-live" : ""}`}>
-      <ol className="pro-steps">
-        {process.map((p, i) => {
-          const on = !live || i < reached;
-          const now = live && i === reached - 1;
-          return (
-            <li key={p.n} className={`pro-step ${on ? "is-on" : ""} ${now ? "is-now" : ""}`} style={{ ["--i" as string]: i } as CSSProperties} aria-current={now ? "step" : undefined}>
-              <div className="pro-vig"><StepVignette index={i} /></div>
-              <div className="pro-rail" aria-hidden="true">
-                {i < process.length - 1 && (
-                  <span className="pro-seg">
-                    <span className="pro-fill" />
-                    <span className="pro-head"><i /></span>
-                  </span>
-                )}
-                <span className="pro-node tabular-nums" data-node>{p.n}</span>
-              </div>
-              <div className="pro-body">
-                <h3 className="pro-title">{p.title}</h3>
-                <p className="pro-text">{p.text}</p>
-              </div>
-            </li>
-          );
-        })}
-      </ol>
-    </div>
+    <ol className="pro-compact">
+      {process.map((p) => (
+        <li key={p.n} className="pro-card">
+          <span className="pro-num tabular-nums" aria-hidden="true">{p.n}</span>
+          <h3 className="pro-title">{p.title}</h3>
+          <p className="pro-text">{p.text}</p>
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -74,12 +54,12 @@ export default function ProcessFaq() {
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
           <div>
             <Eyebrow tone="light">{processCopy.eyebrow}</Eyebrow>
-            <KineticHeading id="proc-title" text={processCopy.title} accent={processCopy.titleAccent} accentClass="text-violet" className="pro-h2 mt-4 font-extrabold" />
+            <KineticHeading id="proc-title" text={processCopy.title} accent={processCopy.titleAccent} accentClass="text-violet" className="pro-h2 font-extrabold" />
           </div>
           <Reveal kind="fade" delay={0.25} as="p" className="max-w-sm text-base text-muted-dark lg:pb-2 lg:text-right">{processCopy.intro}</Reveal>
         </div>
 
-        <Journey />
+        <Steps />
 
         <div id="faq" className="pro-faq-block" role="group" aria-labelledby="faq-title">
           <div className="pro-faq-aside">

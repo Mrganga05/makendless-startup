@@ -13,7 +13,7 @@ export default function NotFound() {
         <p className="mx-auto mt-4 max-w-md text-lg text-muted">This frame isn&apos;t in the timeline. The page you were looking for doesn&apos;t exist or has moved.</p>
         <div className="mt-9 flex flex-wrap justify-center gap-3">
           <ButtonLink href="/">Back to home</ButtonLink>
-          <ButtonLink href="/studios" variant="secondary">Explore Studios</ButtonLink>
+          <ButtonLink href="/studios" variant="secondary">Explore services</ButtonLink>
         </div>
       </div>
     </section>

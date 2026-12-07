@@ -19,6 +19,6 @@ export function pageMeta(title: string, description: string, path: string, extra
 export const SITE_URL = SETTINGS.siteUrl;
 /** Verified inquiry email. Empty until the owner confirms one (TODO-FOR-OWNER). Never invent it. */
 export const CONTACT_EMAIL = SETTINGS.email;
-export const ROUTES = ["", "/studios", "/work", "/create", "/build", "/grow", "/about", "/faq", "/contact", "/privacy", "/terms"] as const;
+export const ROUTES = ["", "/studios", "/work", "/create", "/build", "/grow", "/about", "/faq", "/contact", "/privacy", "/terms", "/refer"] as const;
 export const HOME_TITLE = "MAKENDLESS | Video Editing, Websites & Digital Marketing";
 export const HOME_DESCRIPTION = "Video editing, websites and digital marketing for shops, creators, startups and online stores in India. Also WhatsApp automation and AI assistants. One team, fixed prices.";

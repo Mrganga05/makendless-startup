@@ -124,7 +124,7 @@ export function SelectionBar({ show }: { show: boolean }) {
           {est.referralDiscount > 0 && <p className="svc-bar-save">Referral discount −{inr(est.referralDiscount)}</p>}
           {est.hint && <p className="svc-bar-hint">{est.hint}</p>}
         </div>
-        <Link href="/start-project" className="svc-bar-btn">Start a Project →</Link>
+        <Link href="/start-project" className="svc-bar-btn">Start a project →</Link>
       </div>}
     </div>
   );

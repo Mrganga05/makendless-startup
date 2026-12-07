@@ -22,7 +22,7 @@ export function EGlyph({ className = "", mono = false }: EProps) {
 export function Wordmark({ className = "", tagline = false }: EProps & { tagline?: boolean }) {
   return (
     <span className={`mk-logo ${className}`} role="img" aria-label="MAKENDLESS">
-      <span className="mk-mark"><img src="/brand/mark.svg" width={1011} height={582} alt="" /></span>
+      <span className="mk-mark"><img src="/brand/mark.svg" width={506} height={291} alt="" /></span>
       <span className="mk-text">
         <span className="mk-word"><img className="mk-l" src="/brand/word-dark.svg" width={1154} height={106} alt="" /><img className="mk-d" src="/brand/word-light.svg" width={1154} height={106} alt="" /></span>
         {tagline && <span className="mk-tag" aria-hidden="true">CREATE <b>→</b> BUILD <b>→</b> GROW</span>}

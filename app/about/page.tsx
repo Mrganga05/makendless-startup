@@ -31,7 +31,7 @@ const steps = [
 function Buttons({ center = false }: { center?: boolean }) {
   return (
     <div className={`mt-7 flex flex-wrap gap-3 ${center ? "justify-center" : ""}`}>
-      <ButtonLink href="/start-project">Start a Project <Arrow /></ButtonLink>
+      <ButtonLink href="/start-project">Start a project <Arrow /></ButtonLink>
       <ButtonLink href={whatsappTo(SETTINGS.whatsappMessage) || "/contact"} variant="secondary">Chat on WhatsApp</ButtonLink>
     </div>
   );

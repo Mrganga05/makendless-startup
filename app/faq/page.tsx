@@ -41,9 +41,9 @@ export default async function Page() {
         </div>
         <aside className="h-fit rounded-2xl bg-ink p-7 text-light lg:sticky lg:top-24">
           <h2 className="text-2xl font-extrabold">Still have a question?</h2>
-          <p className="mt-3 text-[15px] leading-relaxed text-muted">Message us on WhatsApp at {SETTINGS.whatsapp} or press &ldquo;Start a Project&rdquo; and ask in the &ldquo;{COPY.requirementsName}&rdquo; box.</p>
+          <p className="mt-3 text-[15px] leading-relaxed text-muted">Message us on WhatsApp at {SETTINGS.whatsapp} or press &ldquo;Start a project&rdquo; and ask in the &ldquo;{COPY.requirementsName}&rdquo; box.</p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <ButtonLink href="/start-project">Start a Project <Arrow /></ButtonLink>
+            <ButtonLink href="/start-project">Start a project <Arrow /></ButtonLink>
             <ButtonLink href={waHref} variant="secondary">Chat on WhatsApp</ButtonLink>
           </div>
         </aside>

@@ -104,13 +104,16 @@ export default function Hero({ cards, quote }: { cards: HeroCard[]; quote?: Hero
     const size = () => setCompact(mq.matches);
     size(); mq.addEventListener("change", size); calm.current = rm.matches;
     /* very weak devices (2 cores, 2 GB, data saver) show the still pictures; the 3D also steps back to them if it cannot keep up */
-    /* the 3D starts once the page has loaded and the browser is idle; until then the still pictures (same devices) are shown */
-    let idle = 0, gone = false;
+    /* the 3D (a large script) starts at the first touch, scroll, key or mouse move, or 4 s after the page has loaded,
+       so it never slows the first paint or the first tap; until then the still pictures (same devices) are shown */
+    let idle = 0, wait = 0, gone = false;
+    const kick = ["pointermove", "pointerdown", "touchstart", "wheel", "scroll", "keydown"] as const;
     const go = () => { if (gone) return; void load3D(); setOn3d(true); };
     const w = window as Window & { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number };
-    const later = () => { idle = w.requestIdleCallback ? w.requestIdleCallback(go, { timeout: 2500 }) : w.setTimeout(go, 1200); };
+    const start = () => { kick.forEach((e) => window.removeEventListener(e, start)); window.clearTimeout(wait); idle = w.requestIdleCallback ? w.requestIdleCallback(go, { timeout: 1500 }) : w.setTimeout(go, 300); };
+    const later = () => { kick.forEach((e) => window.addEventListener(e, start, { passive: true })); wait = window.setTimeout(start, 4000); };
     if (!rm.matches && !lowPowerDevice() && hasWebGL()) { if (document.readyState === "complete") later(); else window.addEventListener("load", later, { once: true }); } else if (rm.matches) setPaused(true);
-    return () => { gone = true; window.removeEventListener("load", later); window.cancelIdleCallback?.(idle); window.clearTimeout(idle); mq.removeEventListener("change", size); window.clearTimeout(noteTimer.current); };
+    return () => { gone = true; window.removeEventListener("load", later); kick.forEach((e) => window.removeEventListener(e, start)); window.clearTimeout(wait); window.cancelIdleCallback?.(idle); window.clearTimeout(idle); mq.removeEventListener("change", size); window.clearTimeout(noteTimer.current); };
   }, []);
   const onReady = useCallback(() => { live.current.since = performance.now() + 900; setReady(true); }, []);
   const onSlow = useCallback(() => { setReady(false); window.setTimeout(() => setOn3d(false), 600); }, []);
@@ -177,11 +180,11 @@ export default function Hero({ cards, quote }: { cards: HeroCard[]; quote?: Hero
           <div ref={panel} className="hx-panel" aria-hidden="true">
             <div className="hx-light" />
             <div className="hx-film">
-              {THEMES.map((th, i) => <div key={i} className={i === focus ? "on" : i > focus ? "below" : ""}><p>{[...th.film, ...th.film].map((f, k) => <img key={k} src={`/home/f-${f}.webp`} width={300} height={467} alt="" loading={i ? "lazy" : "eager"} decoding="async" draggable={false} />)}</p></div>)}
+              {THEMES.map((th, i) => <div key={i} className={i === focus ? "on" : i > focus ? "below" : ""}><p>{[...th.film, ...th.film].map((f, k) => <img key={k} src={`/home/f-${f}.webp`} width={300} height={467} alt="" loading="lazy" decoding="async" draggable={false} />)}</p></div>)}
             </div>
           </div>
           <div ref={stage} className="hx-stage">
-            <div className="hx-stills" aria-hidden="true">{THEMES.map((th, i) => <img key={i} src={th.still} alt="" className={i === focus ? "on" : ""} loading={i ? "lazy" : "eager"} fetchPriority={i ? "auto" : "high"} draggable={false} />)}</div>
+            <div className="hx-stills" aria-hidden="true">{THEMES.map((th, i) => <img width={1088} height={1144} key={i} src={th.still} srcSet={`${th.still.replace(".webp", "-720.webp")} 720w, ${th.still} ${th.still.includes("build") ? 1360 : 1088}w`} sizes="(max-width: 1023px) calc(100vw - 24px), 1088px" alt="" className={i === focus ? "on" : ""} loading={i ? "lazy" : "eager"} fetchPriority={i ? "auto" : "high"} draggable={false} />)}</div>
             <div className="hx-canvas" role="img" aria-label="A live 3D device showing our work: a reel we edited, a website we built or a sample ad.">
               {on3d && <Scene3D live={live} play={play && focus === 0} active={play} compact={compact} onReady={onReady} onSlow={onSlow} />}
             </div>
@@ -201,7 +204,7 @@ export default function Hero({ cards, quote }: { cards: HeroCard[]; quote?: Hero
         <ul ref={list} className="stu-list h3-cards" onClickCapture={onClick} onScroll={onSwipe} onPointerDown={() => { touched.current = true; skipScroll.current = 0; }}
           onPointerOver={() => { over.current = true; }} onPointerLeave={() => { over.current = false; }}
           onFocus={(e) => { if ((e.target as HTMLElement).matches(":focus-visible")) { const i = cardOf(e.target); if (i >= 0) { touched.current = true; show(i); } } }}>
-          {cards.map((c, i) => <Gateway key={c.id} {...c} index={i} />)}
+          {cards.map((c, i) => <Gateway key={c.id} {...c} index={i} level={2} />)}
         </ul>
         <div className="hx-dots" aria-hidden="true"><i /><i /><i /></div>
         {/* phones: the open studio's way in, under the three small cards */}
