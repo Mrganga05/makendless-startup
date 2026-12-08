@@ -24,8 +24,8 @@ export function Loop({ src, poster, from = 0, len = 0 }: { src: string; poster?:
   /* the poster is a real picture under the video, so the panel is never blank; the video fades in once it plays */
   return (
     <span className="loop">
-      {poster && <img src={poster} alt="" width={270} height={480} decoding="async" />}
-      <video ref={ref} poster={poster} muted loop playsInline preload="none" tabIndex={-1} className={on ? "is-on" : undefined} />
+      {poster && <img src={poster} alt="" width={270} height={480} loading="lazy" decoding="async" />}
+      <video ref={ref} muted loop playsInline preload="none" tabIndex={-1} className={on ? "is-on" : undefined} />
     </span>
   );
 }

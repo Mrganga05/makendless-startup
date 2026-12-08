@@ -94,6 +94,9 @@ footer[data-tone] { padding-bottom: calc(2.5rem + 3rem + .75rem + 3rem + 1rem + 
   .hx .stu-name, .hx .stu-fromall { font-size: max(.8125rem, 3.05vw); }
   .hx .stu-fromall { white-space: normal; } /* "From ₹7,999/month" may take two lines in the small GROW card */
   .hx .stu-beta { position: static; justify-self: start; margin-top: .1rem; }
+  /* the GROW Beta tag stays inside its card: smaller, and it moves under the GROW title when the card is too narrow */
+  .hx .stu-verbrow { flex-wrap: wrap; gap: 2px 4px; max-width: 100%; }
+  .hx .stu-verbrow .stu-beta { height: 1rem; padding: 0 .3rem; font-size: .5625rem; letter-spacing: .04em; }
 }
 /* ---- tablets (640-1023px): the three cards in one clean row, nothing cut off ---- */
 @media (min-width: 640px) and (max-width: 1023px) {
@@ -119,7 +122,7 @@ footer[data-tone] { padding-bottom: calc(2.5rem + 3rem + .75rem + 3rem + 1rem + 
   .hx-pause svg { position: relative; }
   .reel-tool, .work-grid-tight .reel-tool { width: 2.75rem; height: 2.75rem; }
   /* links inside sentences: a taller touch area without moving the text */
-  :is(p, li, span, small, dd, label) > a:not([class*="flex"]):not([class*="block"]):not([class*="grid"]):not(.btn) { padding-block: .85rem; margin-block: -.85rem; }
+  :is(p, li, span, small, dd, label) > a:not([class*="flex"]):not([class*="block"]):not([class*="grid"]):not(.btn):not(.mf-links a) { padding-block: .85rem; margin-block: -.85rem; }
   .for-link { padding-block: .85rem; margin-block: -.85rem; }
 }
 @media (max-width: 639px) { .hx .stu-gate .stu-svc { display: none !important; } }
@@ -215,12 +218,10 @@ footer[data-tone] { padding-bottom: calc(2.5rem + 3rem + .75rem + 3rem + 1rem + 
 .refer-faq h3 { font-size: 1.0625rem; font-weight: 700; }
 .refer-faq p { padding-bottom: 1.1rem; color: var(--muted-dark); line-height: 1.55; }
 
-/* ---- homepage "Why MAKENDLESS": four short points ---- */
-.why-grid { margin-top: var(--gap-content); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap-grid); padding: 0; list-style: none; }
-@media (max-width: 1023px) { .why-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 639px) { .why-grid { grid-template-columns: minmax(0, 1fr); } }
-.why-card { border-radius: var(--radius-card); padding: var(--pad-card); background: var(--white); border: 1px solid var(--line-light); }
-.why-icon { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: color-mix(in srgb, var(--cyan) 14%, var(--white)); color: var(--cyan-ink); }
-.why-icon svg { width: 1.35rem; height: 1.35rem; }
-.why-card h3 { margin-top: 1rem; font-size: 1.125rem; font-weight: 700; line-height: 1.3; }
-.why-card p { margin-top: .4rem; font-size: .9375rem; line-height: 1.5; color: var(--muted-light); }
+
+/* ---- "Made for" service pills: rows never touch (10px apart) ---- */
+.mf-links { gap: 10px; }
+
+/* ---- home: the sections below the hero are drawn (and their pictures fetched) only when they come near the screen.
+   Their space is kept (and remembered once drawn), so nothing moves. Not on "Popular packages": its selection bar is fixed. ---- */
+.hx ~ :is(#work, #solutions, #process, #start) { content-visibility: auto; contain-intrinsic-block-size: auto 1200px; }

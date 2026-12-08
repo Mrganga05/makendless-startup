@@ -9,7 +9,6 @@ import { studioFromText, studioServices } from "../../components/Studios";
 import ComboPacks from "../../components/pricing/ComboPacks";
 import { PricingRegion } from "../../components/pricing/state";
 import { pageMeta } from "../../lib/site";
-import { GROW_STATUS } from "../../data/pricing";
 
 export const metadata: Metadata = pageMeta("Services", "All MAKENDLESS services with fixed prices: CREATE video editing, BUILD websites, automation and AI, and combo packs. GROW digital marketing: Beta · taking first clients.", "/studios", { keywords: ["MAKENDLESS services", "video editing prices", "website development prices", "WhatsApp automation", "AI Assistant", "combo packs", "digital marketing beta"] });
 
@@ -17,7 +16,7 @@ export default async function Page() {
   await loadContent();
   return (
     <>
-    <PageShell eyebrow="Our three studios" title="Three worlds." accent="Endless possibilities." intro={`Create the content. Build the experience. Grow (${GROW_STATUS}). Each studio has its own team, tools and way of working.`} light>
+    <PageShell eyebrow="Our three studios" title="Three worlds." accent="Endless possibilities." intro="Create the content. Build the experience. Grow your reach. Each studio has its own tools and way of working." light>
       <ul className="grid gap-6 lg:grid-cols-3">
         {studios.map((s) => (
           <li key={s.id} className="flex">

@@ -5,7 +5,6 @@ import { testimonials } from "../data/trust";
 import TrustStrip from "../components/home/TrustStrip";
 import PopularPackages from "../components/home/PopularPackages";
 import ReferStrip from "../components/home/ReferStrip";
-import WhyUs from "../components/home/WhyUs";
 import SelectedWork from "../components/work/SelectedWork";
 import Solutions from "../components/Solutions";
 import ProcessFaq from "../components/ProcessFaq";
@@ -27,7 +26,6 @@ export default async function Home() {
       <Testimonials />
       <Solutions />
       <PopularPackages />
-      <WhyUs />
       <ProcessFaq />
       <FinalCta />
       <ReferStrip />
