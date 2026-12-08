@@ -1,0 +1,9 @@
+/* Made by scripts/make-reel-blur.mjs: a 12x21 blurred preview of each reel poster, shown until the poster loads. */
+export const REEL_BLUR: Record<string, string> = {
+  "/work/reel-documentary.webp": "data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAAAQBACdASoMABUAPtFUo0uoJKMhsAgBABoJQBOl6gAoaIsBe5dpg3u/AAD+9tewkOWSk4fMYO8T6/YRO0OajwCKfNbbvV4Nj9SZRg04IDksqol5gN/ufVhWp0lYCeVlX3PKFxkiwxVHRDdL4AbLrGLH9s2EQXU50JYf4U5oPi5gq8347YyfowAA",
+  "/work/reel-fast-paced.webp": "data:image/webp;base64,UklGRqQAAABXRUJQVlA4IJgAAAAwBACdASoMABUAPtFUo0uoJKMhsAgBABoJQBOmUAS0wq96jWX4CKmMLLAA/qoVkM6ErKLwMCWJVJpkmuKo6DGcU3NL0i7bErBdvCAr609faDTX4l0aEn85AmlGxIeOA/aobk9mQ8YAtGnqS+PxwrlNWBSF83q5Yjl9wGb2loT5p7ztD+UN7IXrNAQjcxiHlyyhdma+USAAAA==",
+  "/work/reel-hook-retention.webp": "data:image/webp;base64,UklGRqoAAABXRUJQVlA4IJ4AAADwAwCdASoMABUAPtFUo0uoJKMhsAgBABoJZgC/OCIEMD7TRmRAHIcAAP7xgkYXtEXZQgeP6koFPC34iGhWj0YB5xHuz1bCS+VoJ2xpXiN4ZUpySVWNF2vLvc6nnUNUB9NZTha9LxO1RROHncRY3FCRlbWdP8kRJQVn1NYTf/LCSMD9C4OO4dX8fJztG9aIL2umo64WPtP6eTkBGAAAAA==",
+  "/work/reel-minimal.webp": "data:image/webp;base64,UklGRowAAABXRUJQVlA4IIAAAAAwBACdASoMABUAPtFUo0uoJKMhsAgBABoJZQDG9Yw632Sf0Q0i8kTDGoAA/vN2jrmFuBbYWq+j856pnaTvi9e1+9atj5JRGfbJjW4K2fDMoC6fHGtn/sLw3Ix+Tw08ZE3/rw4EPPueNwlu2eekSbse1j8QilyIXSILJc/xIL6gAA==",
+  "/work/reel-motion-graphics.webp": "data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAADQAwCdASoMABUAPtFUo0uoJKMhsAgBABoJZgCdMoADTs887WbWS0AA/vTUHtjviP5nVy51vFfAXaLpQYxslXkxTUBsH6HrgWoNVv3uTbDkD2UnCUV7hqMxxnSix4ZmB5OQ3SG9Hzab0uSG4gA/xSQAAAA=",
+  "/work/reel-podcast-to-reel.webp": "data:image/webp;base64,UklGRrAAAABXRUJQVlA4IKQAAAAQBACdASoMABUAPtFWpEuoJKOhsAgBABoJYgCdABhf9QVHIQXdNS6wAAD+wH4iyfWa5ubipEFhOxSUNC7PwuUqmOkeAE2nGw+1as08s6prgz2526Yj8WXEW/BEtmra7sW0rfjnRL7pqg0LJETP+99f95HAT3n5zsrj+jSy3wjH3zPIUbvIc0iDkwXrVnhmeIaJpxYg5079zd1KGoeFHHme7AAAAA=="
+};

@@ -7,7 +7,7 @@
 .work-kicker--build { color: var(--lavender); }
 
 /* ---------- reel card ---------- */
-.reel { position: relative; isolation: isolate; aspect-ratio: 9 / 16; overflow: hidden; border-radius: 1.4rem; background: var(--navy-900); box-shadow: 0 30px 60px -30px color-mix(in srgb, var(--navy-900) 75%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--white) 8%, transparent); transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease; }
+.reel { position: relative; isolation: isolate; aspect-ratio: 9 / 16; overflow: hidden; border-radius: 1.4rem; background: var(--navy-800); box-shadow: 0 30px 60px -30px color-mix(in srgb, var(--navy-900) 75%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--white) 8%, transparent); transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease; }
 .reel:hover { transform: translateY(-4px); box-shadow: 0 40px 70px -30px color-mix(in srgb, var(--violet) 55%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--white) 16%, transparent); }
 .reel-poster { object-fit: cover; transition: transform .7s cubic-bezier(.2,.8,.2,1); }
 .reel:hover .reel-poster { transform: scale(1.04); }

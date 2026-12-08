@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { ButtonLink } from "../components/ui";
 
-export const metadata: Metadata = { title: "Page not found" };
+/* a missing page is never indexed and has no canonical (the root layout's "/" canonical and "index" are removed here) */
+export const metadata: Metadata = { title: "Page not found", alternates: { canonical: null }, robots: { index: false } };
 
 export default function NotFound() {
   return (

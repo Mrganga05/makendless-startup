@@ -216,7 +216,7 @@ export function SelectionBar({ show }: { show: boolean }) {
           {est.hint && <p className="svc-bar-hint">{est.hint}</p>}
         </div>
         <div className="svc-bar-actions">
-          <button type="button" className="svc-bar-view" onClick={openDrawer}>View selection</button>
+          <button type="button" className="svc-bar-view" aria-label="View selection" onClick={openDrawer}><span className="svc-bar-view-long">View selection</span><span className="svc-bar-view-short" aria-hidden="true">View</span></button>
           <Link href="/start-project" className="svc-bar-btn">Start a project →</Link>
         </div>
       </div>}

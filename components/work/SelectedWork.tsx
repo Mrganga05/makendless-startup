@@ -21,7 +21,7 @@ export default function SelectedWork() {
         {WORK.reels.length > 0 && (
           <div className="mt-10 md:mt-14">
             <h3 className="work-kicker work-kicker--create">CREATE · Video editing</h3>
-            <Slider kind="reel" label="Reels we edited">{WORK.reels.map((r) => <ReelCard key={r.id} reel={r} />)}</Slider>
+            <Slider kind="reel" label="Reels we edited">{WORK.reels.map((r, i) => <ReelCard key={r.id} reel={r} priority={i < 3 ? "eager" : false} />)}</Slider>
           </div>
         )}
 

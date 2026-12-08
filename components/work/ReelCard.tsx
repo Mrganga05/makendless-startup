@@ -9,13 +9,14 @@
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Reel } from "../../data/work";
+import { REEL_BLUR } from "../../data/reel-blur";
 
 const EVENT = "mk:reel-play";
 const PLAYING = new Set<HTMLVideoElement>();
 const mark = () => { if (PLAYING.size) document.documentElement.dataset.reel = "playing"; else delete document.documentElement.dataset.reel; };
 type FsVideo = HTMLVideoElement & { webkitEnterFullscreen?: () => void };
 
-export default function ReelCard({ reel, sizes = "(min-width: 1280px) 270px, (min-width: 1024px) 21vw, (min-width: 768px) 30vw, (min-width: 640px) 38vw, 64vw", className = "", priority = false }: { reel: Reel; sizes?: string; className?: string; priority?: boolean }) {
+export default function ReelCard({ reel, sizes = "(min-width: 1280px) 270px, (min-width: 1024px) 21vw, (min-width: 768px) 30vw, (min-width: 640px) 38vw, 64vw", className = "", priority = false }: { reel: Reel; sizes?: string; className?: string; priority?: boolean | "eager" }) {
   const box = useRef<HTMLElement>(null);
   const vid = useRef<FsVideo>(null);
   const [playing, setPlaying] = useState(false);
@@ -78,7 +79,7 @@ export default function ReelCard({ reel, sizes = "(min-width: 1280px) 270px, (mi
 
   return (
     <article ref={box} className={`reel ${playing ? "is-playing" : ""} ${className}`} onPointerEnter={onEnter} onPointerLeave={onLeave}>
-      <Image src={reel.poster} alt={`${reel.title}: ${reel.text}. A reel we edited.`} fill sizes={sizes} loading={priority || near ? "eager" : "lazy"} fetchPriority={priority ? "high" : undefined} className="reel-poster" />
+      <Image src={reel.poster} alt={`${reel.title}: ${reel.text}. A reel we edited.`} fill sizes={sizes} loading={priority || near ? "eager" : "lazy"} fetchPriority={priority === true ? "high" : undefined} placeholder={REEL_BLUR[reel.poster] ? "blur" : "empty"} blurDataURL={REEL_BLUR[reel.poster]} className="reel-poster" />
       <video
         ref={vid} className="reel-video" src={near ? reel.video : undefined} muted={muted} playsInline loop preload="none" aria-hidden="true" tabIndex={-1}
         onPlaying={(e) => { setPlaying(true); setWaiting(false); PLAYING.add(e.currentTarget); mark(); }}

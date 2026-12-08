@@ -363,3 +363,26 @@ footer[data-tone] { padding-bottom: calc(2.5rem + var(--fab) * 2 + var(--fab-gap
 @media (min-width: 640px) and (max-width: 1023px) {
   .hx-stills :is(img, canvas):nth-child(2) { top: auto; height: 80%; }
 }
+/* ---- the two round buttons: the icon is a fixed 24px square (26px on desktop), centred; it was squeezed to ~10x22px
+   because the svg had no width of its own inside the button ---- */
+.wa-float, .mk-chat-fab { display: grid !important; place-items: center; }
+:is(.wa-float, .mk-chat-fab) > svg { display: block; width: 24px !important; height: 24px !important; min-width: 24px; flex-shrink: 0; margin: 0; }
+@media (min-width: 1024px) { :is(.wa-float, .mk-chat-fab) > svg { width: 26px !important; height: 26px !important; min-width: 26px; } }
+
+/* ---- combo pack cards on phones (one column): the badge row only takes room when the card has a badge ---- */
+@media (max-width: 639px) {
+  .svc-combo-top:not(:has(.svc-tag)) { display: none; }
+  .svc-combo-top:not(:has(.svc-tag)) + .svc-combo-name { margin-top: 0; }
+}
+
+/* ---- sticky total bar on phones: both buttons on one line, same height; "View" under 360px ---- */
+.svc-bar-view-short { display: none; }
+.svc-bar-actions > * { min-height: var(--btn-h); } /* both buttons the same height at every width */
+@media (max-width: 767px) {
+  .svc-bar-actions { flex-wrap: nowrap; }
+  .svc-bar-actions > * { white-space: nowrap; }
+  .svc-bar-actions > .svc-bar-view { flex: 0 0 auto; padding-inline: .9rem; }
+  .svc-bar-actions > .svc-bar-btn { flex: 1 1 auto; padding-inline: .9rem; }
+}
+@media (max-width: 399px) { .svc-bar-actions > * { font-size: .9375rem; padding-inline: .75rem !important; } }
+@media (max-width: 359px) { .svc-bar-view-long { display: none; } .svc-bar-view-short { display: inline; } }

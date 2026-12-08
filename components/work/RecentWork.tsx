@@ -23,7 +23,7 @@ export default function RecentWork({ studio }: { studio: "create" | "build" }) {
         </div>
         <div className="mt-8">
           {create
-            ? <Slider kind="reel" label="Reels we edited">{WORK.reels.map((r) => <ReelCard key={r.id} reel={r} />)}</Slider>
+            ? <Slider kind="reel" label="Reels we edited">{WORK.reels.map((r, i) => <ReelCard key={r.id} reel={r} priority={i < 3 ? "eager" : false} />)}</Slider>
             : <Slider kind="site" label="Websites we built">{WORK.sites.map((s) => <SiteCard key={s.id} site={s} />)}</Slider>}
         </div>
       </div>
