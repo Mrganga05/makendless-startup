@@ -24,7 +24,7 @@ export default async function Page() {
                 <StudioWorld id={s.id} className="h-64 p-3 sm:h-72" />
                 <div className="flex flex-1 flex-col p-6 md:p-7">
                   <div className="flex h-8 items-center gap-3">
-                    <p className={`text-sm font-extrabold tracking-[0.3em] ${s.id === "create" ? "text-[color:var(--cyan-ink)]" : "text-violet"}`}>{s.verb}</p>
+                    <p className={`text-sm font-extrabold tracking-[0.3em] ${s.id === "create" ? "text-[color:var(--cyan-ink)]" : s.id === "build" ? "text-violet" : "text-[color:var(--lavender-ink)]"}`}>{s.verb}</p>
                     {s.beta && <BetaBadge tone="light" />}
                     {studioFromText(s.id) && <p className="ml-auto text-sm font-extrabold text-dark">{studioFromText(s.id)}</p>}
                   </div>

@@ -13,14 +13,15 @@ const PHONE_SIZES = "(min-width: 1280px) 100px, (min-width: 1024px) 8vw, (min-wi
 export default function SiteCard({ site, priority = false }: { site: Site; priority?: boolean }) {
   const box = useRef<HTMLElement>(null);
   const near = useNear(box);
-  const load = priority ? undefined : near ? ("eager" as const) : ("lazy" as const);
+  /* "priority" = eager + high fetch priority, without a preload link (a preload left unused after a quick page change shows a console warning) */
+  const load = priority || near ? ("eager" as const) : ("lazy" as const);
   return (
     <article ref={box} className="site">
       <a href={site.url} target="_blank" rel="noopener noreferrer" className="site-stage" tabIndex={-1} aria-hidden="true">
         <span className="site-live"><span className="site-live-dot" />Live</span>
         <span className="site-laptop">
           <span className="site-screen">
-            <Image src={site.desktop} alt={`${site.name} website on a laptop: ${site.text}`} fill priority={priority} loading={load} sizes={SIZES} className="site-shot" />
+            <Image src={site.desktop} alt={`${site.name} website on a laptop: ${site.text}`} fill loading={load} fetchPriority={priority ? "high" : undefined} sizes={SIZES} className="site-shot" />
           </span>
           <span className="site-base" />
         </span>

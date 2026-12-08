@@ -45,8 +45,10 @@ function useFloatGuard() {
     const check = () => {
       raf = 0;
       const hit = [...document.querySelectorAll<HTMLElement>(".wa-float, .mk-chat-fab")].some((f) => {
-        const b = f.getBoundingClientRect(); if (!b.width) return false;
-        const xs = [b.left - 4, b.left + 6, b.left + b.width / 2, b.right - 6, b.right + 4], ys = [b.top - 4, b.top + 6, b.top + b.height / 2, b.bottom - 6, b.bottom + 4];
+        /* the resting place (offset box, without the step-aside transform): measured from the moved, smaller box the
+           buttons would come back over the card they just left, then step aside again (a flicker) */
+        const w = f.offsetWidth, h = f.offsetHeight, l = f.offsetLeft, t = f.offsetTop; if (!w) return false;
+        const xs = [l - 4, l + 6, l + w / 2, l + w - 6, l + w + 4], ys = [t - 4, t + 6, t + h / 2, t + h - 6, t + h + 4];
         return xs.some((x) => ys.some((y) => under(x, y)));
       });
       root.toggleAttribute("data-float-away", hit);

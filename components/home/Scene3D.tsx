@@ -137,9 +137,16 @@ function Column({ i, live, compact, children }: { i: number; live: React.RefObje
     /* for the first moments hidden devices stay in the scene at almost zero size, so the first click has nothing left to load */
     m.visible = !off || now - born.current < 4000;
     const wide = size.width / size.height, lap = Math.min(1, wide / 1.36), idle = Math.sin(t * 0.55 + i * 1.7);
-    m.position.set((compact ? [1.02, 0.08, 1.02][i] * Math.min(1, 1.25 / wide + 0.1) : [0, -0.12, 0.02][i]) + p * (compact ? 1.7 : 2.3), (compact ? [-0.12, -0.56, -0.12][i] : [0.02, 0.02, 0][i]) + Math.sin(t * 0.9 + i * 2.1) * 0.045 - (1 - age) * 0.5 - l.scroll * 0.5, -Math.abs(p) * 1.3);
+    /* phones: in a tall panel (narrower than it is high) the note sits ABOVE the device, so the device is centred, a little
+       smaller, and fills the band between the note and the bottom label (as the still pictures do); in a wide panel it moves
+       right to leave the note its corner */
+    const tall = compact && wide < 1, side = compact ? (tall ? clamp((wide - 0.7) / 0.3) : Math.min(1, 1.25 / wide + 0.1)) : 1;
+    /* tablets (a wide, low panel): the laptop is a little smaller and lower, below the note (the still picture matches) */
+    const flat = compact && !tall ? clamp((wide - 1) / 0.3) : 0;
+    const y0 = compact ? (tall ? [-0.32, -0.56 - (1 - wide) * 0.9, -0.32][i] : [-0.12, -0.56 - flat * 0.12, -0.12][i]) : [0.02, 0.02, 0][i];
+    m.position.set((compact ? [1.02, 0.08, 1.02][i] * side : [0, -0.12, 0.02][i]) + p * (compact ? 1.7 : 2.3), y0 + Math.sin(t * 0.9 + i * 2.1) * 0.045 - (1 - age) * 0.5 - l.scroll * 0.5, -Math.abs(p) * 1.3);
     m.rotation.y = damp(m.rotation.y, REST[i].ry + idle * 0.1 + l.px * 0.24 + l.spin, 8, dt); m.rotation.x = damp(m.rotation.x, REST[i].rx + Math.sin(t * 0.43 + i) * 0.03 - l.py * 0.12, 6, dt); m.rotation.z = Math.sin(t * 0.37 + i * 2) * 0.014 - p * 0.06;
-    const s = compact ? [1.36, 1.22 * lap, 1.36][i] : [1.36, 1.16 * lap, 1.36][i];
+    const s = compact ? [tall ? 0.94 : 1.36, Math.min(1.22 * lap, 1.22 - flat * 0.24), tall ? 0.94 : 1.36][i] : [1.36, 1.16 * lap, 1.36][i];
     m.scale.setScalar(off ? 0.0001 : s * (1 - 0.42 * Math.pow(Math.abs(p), 1.6)));
     if (dark.current) dark.current.opacity = clamp(1 - Math.abs(p) * 2.6);
     if (off) m.position.set(0, 0, 0); else m.rotation.y -= p * 1.12;
@@ -326,6 +333,8 @@ function feed(g: CanvasRenderingContext2D, bowl?: HTMLImageElement, dosa?: HTMLI
 }
 function bubbleTexture(paint: (g: CanvasRenderingContext2D) => void) { const t = canvasTexture(400, 112, paint); t.colorSpace = THREE.SRGBColorSpace; return t; }
 function Grow({ live, compact }: { live: React.RefObject<Live>; compact: boolean }) {
+  /* tablets (wide, low panel): the map pin comes in from the note's corner, so it is never under the note */
+  const flat = useThree((st) => compact && st.size.width >= st.size.height);
   const A = 1.2 / 2.58, mat = useScreen(A, 0.062, ACC[2]);
   const feedT = useMemo(() => { const t = canvasTexture(480, 2080, (g) => feed(g)); t.wrapT = THREE.RepeatWrapping; return t; }, []);
   const plan = useMemo(() => canvasTexture(480, 1032, (g) => { g.fillStyle = T.lightBg; g.fillRect(0, 0, 480, 1032); }), []);
@@ -348,7 +357,7 @@ function Grow({ live, compact }: { live: React.RefObject<Live>; compact: boolean
     /* the feed scrolls: pause on the ad, glide to the next one (two identical halves, so it loops without a jump) */
     const c = (t * 0.16) % 1, y = ease(clamp((c - 0.45) / 0.55)) * 0.5;
     u.fitA.value.set(1, 0.496, 0, 0.252 - y);
-    orbit.current.forEach((o, i) => { if (!o) return; const a = Math.sin(t * 0.45 + i * 1.3) * 0.28; o.position.set((i ? (compact ? 0.56 : 1.0) : -0.98) + a * 0.3, (compact ? (i ? -0.98 : 1.02) : i ? -0.35 : 0.82) + Math.sin(t * 0.9 + i) * 0.1, 0.32 + Math.cos(t * 0.6 + i) * 0.12); o.rotation.set(0.1, (i ? -0.3 : 0.4) + Math.sin(t * 0.8 + i * 2) * 0.4, (i ? -0.12 : 0.1)); });
+    orbit.current.forEach((o, i) => { if (!o) return; const a = Math.sin(t * 0.45 + i * 1.3) * 0.28; o.position.set((i ? (compact ? 0.56 : 1.0) : flat ? -0.8 : -0.98) + a * 0.3, (compact ? (i ? -0.98 : flat ? 0.72 : 1.02) : i ? -0.35 : 0.82) + Math.sin(t * 0.9 + i) * 0.1, 0.32 + Math.cos(t * 0.6 + i) * 0.12); o.rotation.set(0.1, (i ? -0.3 : 0.4) + Math.sin(t * 0.8 + i * 2) * 0.4, (i ? -0.12 : 0.1)); });
     chips.current.forEach((m, i) => {
       if (!m) return;
       const k = ((t * 0.17 + i * 0.5) % 1), a = out(k / 0.1) * (1 - clamp((k - 0.42) / 0.08));

@@ -114,7 +114,7 @@ export default function StudioPage({ id }: { id: StudioId }) {
                           <span className="pill inline-flex w-fit uppercase bg-[color:var(--lavender-ink)] text-white">Beta</span>
                         </div>
                         <h3 className="mt-5 text-2xl font-extrabold leading-tight sm:text-[1.9rem]">{c.title}</h3>
-                        {c.price && <p className="mt-2 text-xl font-extrabold tabular-nums text-violet">{c.price}</p>}
+                        {c.price && <p className="mt-2 text-xl font-extrabold tabular-nums text-[color:var(--lavender-ink)]">{c.price}</p>}
                         <p className="mt-3 max-w-xl text-[16px] leading-relaxed text-muted-dark">{c.summary}</p>
                         <p className="mt-5 rounded-2xl bg-paper px-4 py-3 text-[15px] leading-relaxed">
                           <span className="font-bold">Made for: </span><span className="text-muted-dark">{c.forWho}</span>
@@ -144,7 +144,7 @@ export default function StudioPage({ id }: { id: StudioId }) {
                 <div className="flex flex-col p-6 sm:p-8">
                   <span className="pill inline-flex w-fit uppercase bg-[color:var(--lavender-ink)] text-white">Beta</span>
                   <h3 className="mt-5 text-2xl font-extrabold leading-tight sm:text-[1.9rem]">{GROW_PRICING.combo.title}</h3>
-                  <p className="mt-2 text-xl font-extrabold tabular-nums text-violet">{GROW_PRICING.combo.price}</p>
+                  <p className="mt-2 text-xl font-extrabold tabular-nums text-[color:var(--lavender-ink)]">{GROW_PRICING.combo.price}</p>
                   <p className="mt-3 max-w-xl text-[16px] leading-relaxed text-muted-dark">{GROW_PRICING.combo.text}</p>
                   <div className="mt-auto flex flex-wrap items-center gap-3 pt-7">
                     <ButtonLink href={`${interested}&need=meta-google-ads,social-media`} tone="light">I&apos;m interested <Arrow /></ButtonLink>
@@ -206,7 +206,7 @@ export default function StudioPage({ id }: { id: StudioId }) {
                   <Link href={o.href} className="group flex min-h-16 items-center justify-between gap-4 py-3">
                     <span>
                       <span className={`text-xs font-extrabold tracking-[0.3em] ${o.id === "create" ? "text-[color:var(--cyan-ink)]" : o.id === "build" ? "text-violet" : "text-[color:var(--lavender-ink)]"}`}>{o.verb}</span>
-                      <span className="block text-xl font-extrabold">{o.name}{o.beta && <>{" "}<span className="ml-1 align-middle text-xs font-bold uppercase tracking-widest text-violet">Beta</span></>}</span>
+                      <span className="block text-xl font-extrabold">{o.name}{o.beta && <>{" "}<span className="ml-1 align-middle text-xs font-bold uppercase tracking-widest text-[color:var(--lavender-ink)]">Beta</span></>}</span>
                     </span>
                     <Arrow className="transition-transform group-hover:translate-x-1" />
                   </Link>

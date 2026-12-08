@@ -314,12 +314,7 @@ html[data-float-away] :is(.wa-float, .mk-chat-fab):not(:focus-visible) { opacity
 html[data-menu-open] :is(.wa-float, .mk-chat-fab), html[data-chat-open] :is(.wa-float, .mk-chat-fab) { display: none !important; }
 /* room at the end of every page for the two buttons */
 footer[data-tone] { padding-bottom: calc(2.5rem + var(--fab) * 2 + var(--fab-gap) + var(--fab-edge) + env(safe-area-inset-bottom, 0px)) !important; }
-/* the home hero keeps the corner free for the buttons: on phones its last rows end above them (the picture gets
-   a little shorter), on tablets the studio cards stop before them */
-@media (max-width: 639px) {
-  .hx-in { padding-bottom: calc(var(--fab-edge) + var(--fab) * 2 + var(--fab-gap) + 8px + env(safe-area-inset-bottom, 0px)); }
-  .hx-right { min-height: 7.5rem; }
-}
+/* the home hero keeps the buttons' corner free for its studio cards on tablets and desktops */
 @media (min-width: 640px) and (max-width: 1023px) {
   .hx .h3-cards { margin-right: calc(var(--fab-edge) + var(--fab) + 8px + env(safe-area-inset-right, 0px)); }
 }
@@ -345,4 +340,26 @@ footer[data-tone] { padding-bottom: calc(2.5rem + var(--fab) * 2 + var(--fab-gap
 @media (min-width: 1024px) {
   /* the hero card row runs to 32px from the right edge (2rem inside the 80rem frame): keep the buttons' corner free */
   .hx .h3-cards { margin-right: max(0px, calc(var(--fab-edge) + var(--fab) + 8px - 2rem - max(0px, (100vw - 80rem) / 2))); }
+}
+
+/* ---- home hero on phones (below 640px): the showcase at its full size (about 4:5, never under 400px), not squeezed to
+   fit one screen; the visitor scrolls to the studio cards. The device rests on the panel's bottom edge, centred; the note
+   sits in the free space at the top-left; the slide label (left) and the pause button (right) sit at the bottom.
+   640-1023px keeps the tablet layout (a full-width panel, 27rem high). ---- */
+@media (max-width: 639px) {
+  .hx-in { min-height: 0 !important; } .hx-tag { opacity: 1; }
+  .hx-right { flex: none !important; height: clamp(400px, calc((100vw - 1.5rem) * 1.32), 560px) !important; min-height: 400px; }
+  .hx-stills :is(img, canvas), .hx-stills :is(img, canvas):nth-child(2) { object-position: 50% 100%; }
+  .hx-note { width: 55%; max-width: 15rem; }
+  .hx-in { padding-bottom: .8rem; }
+}
+/* ---- home hero under 360px: the two buttons share the line inside the side gutter (they ran to the screen edges at 320px) ---- */
+@media (max-width: 359px) {
+  .hx-cta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hx-cta a { padding-inline: .5rem; font-size: .9375rem; }
+}
+/* ---- tablets (640-1023px): the laptop still is a little smaller and rests on the panel bottom, below the note
+   (the 3D laptop uses the same size and place) ---- */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .hx-stills :is(img, canvas):nth-child(2) { top: auto; height: 80%; }
 }

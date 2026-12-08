@@ -78,7 +78,7 @@ export default function ReelCard({ reel, sizes = "(min-width: 1280px) 270px, (mi
 
   return (
     <article ref={box} className={`reel ${playing ? "is-playing" : ""} ${className}`} onPointerEnter={onEnter} onPointerLeave={onLeave}>
-      <Image src={reel.poster} alt={`${reel.title}: ${reel.text}. A reel we edited.`} fill sizes={sizes} priority={priority} loading={priority ? undefined : near ? "eager" : "lazy"} className="reel-poster" />
+      <Image src={reel.poster} alt={`${reel.title}: ${reel.text}. A reel we edited.`} fill sizes={sizes} loading={priority || near ? "eager" : "lazy"} fetchPriority={priority ? "high" : undefined} className="reel-poster" />
       <video
         ref={vid} className="reel-video" src={near ? reel.video : undefined} muted={muted} playsInline loop preload="none" aria-hidden="true" tabIndex={-1}
         onPlaying={(e) => { setPlaying(true); setWaiting(false); PLAYING.add(e.currentTarget); mark(); }}

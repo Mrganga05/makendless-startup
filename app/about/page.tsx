@@ -96,7 +96,7 @@ export default async function Page() {
           {pillars.map((p, i) => (
             <li key={p.verb} className="bg-white p-7 md:p-9">
               <Reveal kind="mask-up" delay={i * 0.08}>
-                <p className={`text-3xl font-extrabold tracking-[0.12em] ${p.verb === "CREATE" ? "text-[color:var(--cyan-ink)]" : "text-violet"}`}>{p.verb}</p>
+                <p className={`text-3xl font-extrabold tracking-[0.12em] ${p.verb === "CREATE" ? "text-[color:var(--cyan-ink)]" : p.verb === "BUILD" ? "text-violet" : "text-[color:var(--lavender-ink)]"}`}>{p.verb}</p>
                 <p className="mt-3 flex flex-wrap items-center gap-2 text-lg font-bold">{p.label}{!p.href && <BetaBadge tone="light" />}</p>
                 <p className="mt-3 text-[16px] leading-relaxed text-muted-dark">{p.text}</p>
                 {p.href && <Link href={p.href} className="mt-5 inline-flex min-h-11 items-center gap-2 font-bold text-dark hover:text-violet">Explore {p.verb} <Arrow /></Link>}
