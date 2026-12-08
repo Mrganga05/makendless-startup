@@ -172,7 +172,7 @@
 html:has(.hx:not([data-away])) .wa-float-label { display: none; }
 html:has(.hx:not([data-away])) .wa-float { padding: 0; justify-content: center; }
 @media (max-width: 1279px) {
-  html:has(.hx:not([data-away])) :is(.wa-float, .mk-chat-fab) { opacity: 0; transform: translateY(.75rem) scale(.9); pointer-events: none; visibility: hidden; }
+  html:not([data-floats-on]):has(.hx:not([data-away])) :is(.wa-float, .mk-chat-fab) { opacity: 0; transform: translateY(.75rem) scale(.9); pointer-events: none; visibility: hidden; }
 }
 
 /* ---- first-screen cards: visible from the first paint ---- */

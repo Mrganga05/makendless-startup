@@ -191,15 +191,17 @@ footer[data-tone] { padding-bottom: calc(2.5rem + 3rem + .75rem + 3rem + 1rem + 
 @media (max-width: 767px) {
   .wa-float, .mk-chat-fab { display: none !important; }
   .mk-dock { display: block; position: fixed; z-index: 47; right: calc(1rem + env(safe-area-inset-right, 0px)); bottom: calc(1rem + env(safe-area-inset-bottom, 0px) + var(--svc-bar-h, 0px) + var(--dock-lift, 0px)); transition: opacity .25s ease, transform .25s ease; }
-  .mk-dock-btn { display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: 50%; border: 0; background: var(--grad-brand); color: var(--white); box-shadow: 0 10px 28px -10px color-mix(in srgb, var(--navy-900) 70%, transparent); cursor: pointer; }
-  .mk-dock-btn svg { width: 1.5rem; height: 1.5rem; }
+  .mk-dock-btn { position: relative; display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: 50%; border: 0; background: var(--whatsapp); color: var(--white); box-shadow: 0 10px 28px -10px color-mix(in srgb, var(--navy-900) 70%, transparent); cursor: pointer; }
+  .mk-dock-btn > svg { width: 1.6rem; height: 1.6rem; }
+  .mk-dock-ai { position: absolute; top: -.2rem; right: -.2rem; display: grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--grad-brand); color: var(--white); box-shadow: 0 0 0 2px var(--navy-900); }
+  .mk-dock-ai svg { width: .75rem; height: .75rem; }
   .mk-dock-menu { position: absolute; right: 0; bottom: calc(100% + .75rem); display: grid; gap: .5rem; margin: 0; padding: .5rem; list-style: none; min-width: 13.5rem; border-radius: var(--radius-card); background: var(--navy-800); outline: 1px solid var(--line); box-shadow: 0 18px 40px -18px color-mix(in srgb, var(--navy-900) 80%, transparent); }
   .mk-dock-menu :is(a, button) { display: flex; align-items: center; gap: .65rem; width: 100%; min-height: 2.75rem; padding: 0 .9rem; border: 0; border-radius: .75rem; background: transparent; color: var(--white); font: inherit; font-size: .9375rem; font-weight: 600; text-align: left; cursor: pointer; }
   .mk-dock-menu :is(a, button):hover, .mk-dock-menu :is(a, button):focus-visible { background: var(--navy-700); }
   .mk-dock-menu svg { width: 1.25rem; height: 1.25rem; flex: none; }
   .mk-dock-menu a svg { color: var(--whatsapp); } .mk-dock-menu button svg { color: var(--cyan); }
   html[data-menu-open] .mk-dock, html[data-chat-open] .mk-dock { display: none; }
-  html:has(.hx:not([data-away])) .mk-dock:not([data-open]) { opacity: 0; transform: translateY(.75rem) scale(.9); pointer-events: none; visibility: hidden; }
+  html:not([data-floats-on]) .mk-dock:not([data-open]) { opacity: 0; transform: translateY(.75rem) scale(.9); pointer-events: none; visibility: hidden; }
   /* room at the end of every page for one button */
   footer[data-tone] { padding-bottom: calc(2.5rem + 3.25rem + 1rem + env(safe-area-inset-bottom, 0px)); }
 }
@@ -225,3 +227,6 @@ footer[data-tone] { padding-bottom: calc(2.5rem + 3rem + .75rem + 3rem + 1rem + 
 /* ---- home: the sections below the hero are drawn (and their pictures fetched) only when they come near the screen.
    Their space is kept (and remembered once drawn), so nothing moves. Not on "Popular packages": its selection bar is fixed. ---- */
 .hx ~ :is(#work, #solutions, #process, #start) { content-visibility: auto; contain-intrinsic-block-size: auto 1200px; }
+
+/* ---- floating buttons: hidden while the chat window is open (desktop too) ---- */
+html[data-chat-open] .wa-float { display: none; }

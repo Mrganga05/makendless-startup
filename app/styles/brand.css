@@ -18,6 +18,7 @@
 @media (min-width: 768px) {
   .wa-float-label { display: none; }
   .wa-float { width: 3.25rem; min-width: 3.25rem; padding: 0; justify-content: center; }
-  .wa-float, .mk-chat-fab { right: max(.75rem, calc((100vw - 76rem) / 2 - 4.25rem)); }
+  .wa-float, .mk-chat-fab { right: max(.75rem, calc((100vw - 80rem) / 2 - 4rem)); } /* inside the empty side margin of the 80rem content */
+  html:not([data-floats-on]) :is(.wa-float, .mk-chat-fab) { opacity: 0; transform: translateY(.75rem) scale(.9); pointer-events: none; }
   html[data-float-away] :is(.wa-float, .mk-chat-fab):not(:focus-visible) { opacity: 0; transform: translateY(.75rem) scale(.9); pointer-events: none; }
 }

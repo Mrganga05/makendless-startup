@@ -36,6 +36,7 @@ const MEDIA = "a,button,input,select,textarea,label,img,video,canvas,iframe,[rol
 function under(x: number, y: number) {
   const el = document.elementsFromPoint(x, y).find((e) => !e.closest(".wa-float, .mk-chat-fab"));
   if (!el || el === document.documentElement || el === document.body) return false;
+  if (el.closest(".hx")) return false; // on the first screen (the hero) the buttons always show
   if (el.closest(MEDIA)) return true;
   if (!el.textContent?.trim()) return false;
   const r = document.createRange(); r.selectNodeContents(el);
@@ -82,18 +83,31 @@ function Dock({ wa }: { wa: string }) {
           <li><button type="button" onClick={() => { setOpen(false); openChat(); }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={CHAT} /></svg>Ask our assistant</button></li>
         </ul>
       )}
-      <button type="button" className="mk-dock-btn" aria-expanded={open} aria-controls="mk-dock-menu" aria-label={open ? "Close contact options" : "Contact us"} onClick={() => setOpen((v) => !v)}>
+      <button type="button" className="mk-dock-btn" aria-expanded={open} aria-controls="mk-dock-menu" aria-label={open ? "Close contact options" : "Chat on WhatsApp or ask our assistant"} onClick={() => setOpen((v) => !v)}>
         {open
           ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
-          : <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={CHAT} /><path d="M9 12.5h.01M12 12.5h.01M15 12.5h.01" /></svg>}
+          : <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={WA} /></svg>}
+        {/* small AI sparkle: the same button also opens our assistant */}
+        {!open && <span className="mk-dock-ai" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4L12 2Z" /></svg></span>}
       </button>
     </div>
   );
 }
 
+/* The buttons appear on their own 1.5 s after the page has loaded (html[data-floats-on]); no scroll or tap needed. */
+function useShowLater() {
+  useEffect(() => {
+    let t = 0;
+    const show = () => { t = window.setTimeout(() => document.documentElement.setAttribute("data-floats-on", ""), 1500); };
+    if (document.readyState === "complete") show(); else window.addEventListener("load", show, { once: true });
+    return () => { window.clearTimeout(t); window.removeEventListener("load", show); };
+  }, []);
+}
+
 export default function WhatsAppFloat() {
   const path = usePathname();
   useFloatGuard();
+  useShowLater();
   const href = whatsappTo(SETTINGS.whatsappMessage);
   /* Hidden on /admin, and on /start-project and /contact (they show WhatsApp already; the button covered form fields). */
   if (!href || /^\/(admin|start-project|contact)(\/|$)/.test(path || "")) return null;
