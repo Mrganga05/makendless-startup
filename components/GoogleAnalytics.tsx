@@ -6,6 +6,7 @@
    The other events (Lead, Contact, ViewContent) come through trackPixel() in MetaPixel.tsx (sent to Meta and Google). */
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { afterSettle } from "../lib/after-settle";
 
 /* GA4 Measurement ID only ("G-XXXXXXX"). Anything else (a GTM container "GTM-…", an old "UA-…" id) is ignored.
    The script is Google's GA4 tag (gtag.js); no Google Tag Manager container is used. */
@@ -25,9 +26,12 @@ let loaded = false;
 function load() {
   if (loaded) return;
   loaded = true;
-  const s = document.createElement("script");
-  s.async = true; s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ID)}`;
-  document.head.appendChild(s);
+  /* the dataLayer queue keeps every event; the GA4 script downloads once the page has settled */
+  afterSettle(() => {
+    const s = document.createElement("script");
+    s.async = true; s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ID)}`;
+    document.head.appendChild(s);
+  });
 }
 
 export default function GoogleAnalytics() {

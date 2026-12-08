@@ -4,6 +4,7 @@
    (trackPixel("Lead")), Contact on any WhatsApp button click. */
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { afterSettle } from "../lib/after-settle";
 
 const ID = (process.env.NEXT_PUBLIC_META_PIXEL_ID || "").trim();
 type Fbq = ((...a: unknown[]) => void) & { callMethod?: (...a: unknown[]) => void; queue?: unknown[]; push?: unknown; loaded?: boolean; version?: string };
@@ -25,10 +26,13 @@ function load() {
   const n = function (...a: unknown[]) { if (n.callMethod) n.callMethod(...a); else n.queue!.push(a); } as Fbq;
   n.push = n; n.loaded = true; n.version = "2.0"; n.queue = [];
   w.fbq = n; w._fbq = n;
-  const s = document.createElement("script");
-  s.async = true; s.src = "https://connect.facebook.net/en_US/fbevents.js";
-  document.head.appendChild(s);
   n("init", ID);
+  /* the queue above keeps every event; the script itself downloads once the page has settled */
+  afterSettle(() => {
+    const s = document.createElement("script");
+    s.async = true; s.src = "https://connect.facebook.net/en_US/fbevents.js";
+    document.head.appendChild(s);
+  });
 }
 
 export default function MetaPixel() {
