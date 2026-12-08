@@ -1,3 +1,4 @@
+import { SETTINGS } from "./settings";
 /*
  * OUR WORK — every real project on the website, in ONE place. Add a project by adding one entry below.
  * It then appears on /work, on the homepage ("Selected work"), on /create (reels) or /build (websites),
@@ -73,7 +74,7 @@ export const WORK: { reels: Reel[]; sites: Site[] } = {
       desktop: "/work/site-studio-desktop.webp", mobile: "/work/site-studio-mobile.webp",
     },
     {
-      id: "makendless", name: "MAKENDLESS", category: "Our own website", url: "https://makendless.vercel.app/",
+      id: "makendless", name: "MAKENDLESS", category: "Our own website", url: `${SETTINGS.siteUrl}/`,
       text: "Studio website with service picker, fixed prices and referral system.", tags: ["Business Website", "Automation"],
       desktop: "/work/site-makendless-desktop.webp", mobile: "/work/site-makendless-mobile.webp",
     },

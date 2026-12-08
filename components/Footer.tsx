@@ -27,7 +27,7 @@ export default function Footer() {
                 <li key={l.label}>
                   <Link href={l.href} className="group flex min-h-11 items-center gap-2 text-base font-semibold transition-colors hover:text-aqua-bright">
                     <span className="underline-offset-4 group-hover:underline">{l.label}</span>
-                    {l.beta && <span className="rounded-full bg-grow/20 px-2 py-0.5 text-[11px] font-bold uppercase tracking-widest text-grow">Beta</span>}
+                    {l.beta && <span className="rounded-full bg-grow/20 px-2 py-0.5 text-xs font-bold uppercase tracking-widest text-grow">Beta</span>}
                   </Link>
                 </li>
               ))}

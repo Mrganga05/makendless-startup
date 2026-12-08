@@ -16,13 +16,6 @@ const load3D = () => import("./Scene3D");
 const Scene3D = dynamic(load3D, { ssr: false, loading: () => null });
 const TURN_MS = 8000;
 
-/* The first-screen pictures (the "poster" of the showcase) are drawn into <canvas> by this small inline script,
-   which runs while the page is still loading, so they show without waiting for the app code. A canvas is not an
-   image for the browser's "largest paint" measure, so the H1 and the hero text count as the first big paint.
-   File choice works like srcset: the 720px version when that is sharp enough for this screen.
-   The first picture loads at once (high priority); the other two 3 s after the page has loaded. */
-const STILLS_JS = `(function(){var d=window.devicePixelRatio||1,w=window.innerWidth,need=(w<=1023?w-24:1088)*d;document.querySelectorAll(".hx-stills canvas[data-src]").forEach(function(c,i){var s=c.getAttribute("data-src");if(need<=720)s=s.replace(".webp","-720.webp");var im=new Image();im.decoding="async";if(!i)im.fetchPriority="high";im.onload=function(){c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext("2d").drawImage(im,0,0)};if(!i){im.src=s;return}var later=function(){setTimeout(function(){im.src=s},3000)};if(document.readyState==="complete")later();else window.addEventListener("load",later,{once:true})})})();`;
-
 const THEMES = [
   { color: T.cyan, note: "I recorded a one hour podcast. I need reels from it.", tag: "Real clip, real edit", strip: "Real projects", still: "/home/hx-create.webp", film: ["podcast-to-reel", "documentary", "hook-retention", "fast-paced", "minimal"] },
   { color: T.violet, note: "Our products are only on WhatsApp. We need a proper website.", tag: "Real client website", strip: "Real client website", still: "/home/hx-build.webp", film: ["sevenhills", "studio", "makendless", "sevenhills", "studio", "makendless"] },
@@ -191,9 +184,8 @@ export default function Hero({ cards, quote }: { cards: HeroCard[]; quote?: Hero
             </div>
           </div>
           <div ref={stage} className="hx-stage">
-            <div className="hx-stills" aria-hidden="true">{THEMES.map((th, i) => <canvas key={i} data-src={th.still} className={i === focus ? "on" : ""} />)}</div>
-            {/* paints the pictures into the canvases as soon as this HTML arrives, before any app code runs */}
-            <script dangerouslySetInnerHTML={{ __html: STILLS_JS }} />
+            {/* the showcase "poster": plain images, so they show on every mount (first load, in-site navigation, Back) */}
+            <div className="hx-stills" aria-hidden="true">{THEMES.map((th, i) => <img key={i} width={1088} height={1144} src={th.still} srcSet={`${th.still.replace(".webp", "-720.webp")} 720w, ${th.still} ${th.still.includes("build") ? 1360 : 1088}w`} sizes="(max-width: 1023px) calc(100vw - 24px), 1088px" alt="" className={i === focus ? "on" : ""} loading={i ? "lazy" : "eager"} fetchPriority={i ? "auto" : "high"} decoding="async" draggable={false} />)}</div>
             <div className="hx-canvas" role="img" aria-label="A live 3D device showing our work: a reel we edited, a website we built or a sample ad.">
               {on3d && <Scene3D live={live} play={play && focus === 0} active={play} compact={compact} onReady={onReady} onSlow={onSlow} />}
             </div>

@@ -17,9 +17,13 @@ export function Loop({ src, poster, from = 0, len = 0 }: { src: string; poster?:
     v.addEventListener("loadedmetadata", seek); v.addEventListener("timeupdate", step); v.addEventListener("playing", shown);
     const near = new IntersectionObserver(([e]) => { if (e.isIntersecting && !v.getAttribute("src")) { v.src = src; v.preload = "auto"; } }, { rootMargin: "600px 0px" });
     near.observe(v);
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { if (!v.getAttribute("src")) v.src = src; v.play().catch(() => {}); } else v.pause(); }, { threshold: 0.05 });
+    let inView = false;
+    const io = new IntersectionObserver(([e]) => { inView = e.isIntersecting; if (e.isIntersecting) { if (!v.getAttribute("src")) v.src = src; v.play().catch(() => {}); } else v.pause(); }, { threshold: 0.05 });
     io.observe(v);
-    return () => { near.disconnect(); io.disconnect(); v.removeEventListener("loadedmetadata", seek); v.removeEventListener("timeupdate", step); v.removeEventListener("playing", shown); };
+    /* back from another tab, or the page restored by the browser's Back/Forward cache: play again if on screen */
+    const resume = () => { if (!document.hidden && inView) v.play().catch(() => {}); };
+    document.addEventListener("visibilitychange", resume); window.addEventListener("pageshow", resume);
+    return () => { near.disconnect(); io.disconnect(); v.removeEventListener("loadedmetadata", seek); v.removeEventListener("timeupdate", step); v.removeEventListener("playing", shown); document.removeEventListener("visibilitychange", resume); window.removeEventListener("pageshow", resume); };
   }, [src, from, len]);
   /* the poster is a real picture under the video, so the panel is never blank; the video fades in once it plays */
   return (
@@ -36,7 +40,7 @@ export function Creator() {
   return (
     <div className="mf mf-creator">
       <Note text="I recorded a one hour podcast. I need reels from it." />
-      <div className="mf-art">
+      <div className="mf-art" aria-hidden="true">
         <div className="mf-strip">{[0, 1, 2, 3, 4, 5, 6, 0, 1, 2, 4, 6].map((i, k) => <img width={270} height={480} key={k} src={`/home/raw-${i}.webp`} alt="" loading="lazy" decoding="async" />)}<b className="c1" /><b className="c2" /><b className="c3" /><i /></div>
         <div className="mf-reels">
           {([[0, 4.3, 0], [4.6, 4.2, 2], [9.1, 4.4, 5]] as const).map(([f, l, p], k) => <div key={k} className="mf-phone" style={{ ["--i" as string]: k }}><Loop src="/hero/reel-edit.mp4" poster={`/home/edit-${p}.webp`} from={f} len={l} /></div>)}
@@ -51,7 +55,7 @@ function Local() {
   return (
     <div className="mf mf-local">
       <Note text="Small café near the bus stand. We want table bookings." />
-      <div className="mf-art">
+      <div className="mf-art" aria-hidden="true">
         <div className="mf-win">
           <div className="mf-bar"><i /><i /><i /><em>yourcafe.in</em></div>
           <div className="mf-cafe">
@@ -72,7 +76,7 @@ function Startup() {
   return (
     <div className="mf mf-startup">
       <Note text="We launch next month. Nobody understands our idea yet." />
-      <div className="mf-art">
+      <div className="mf-art" aria-hidden="true">
         <div className="mf-win">
           <div className="mf-bar"><i /><i /><i /><em>yourapp.in</em></div>
           <div className="mf-launch"><b>Your idea, in one clear line.</b><p>What it does, who it is for, and one button to join.</p><u>Join the launch list</u><div><s>What</s><s>Who</s><s>Why</s></div></div>
@@ -94,7 +98,7 @@ export function Store() {
   return (
     <div className="mf mf-store">
       <Note text="Our products are only on WhatsApp. We need a proper website." />
-      <div className="mf-art">
+      <div className="mf-art" aria-hidden="true">
         <div className="mf-win">
           <div className="mf-bar"><i /><i /><i /><em>sevenhillsglobalpvtltd.com</em></div>
           <div className="mf-shop"><img loading="lazy" decoding="async" width={720} height={1350} src="/home/site-sevenhills.webp" alt="" /><img loading="lazy" decoding="async" width={760} height={929} src="/home/catalogue.webp" alt="" /></div>

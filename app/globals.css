@@ -99,6 +99,17 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .kh-word { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .1em; margin-bottom: -.1em; }
 .kh-inner { display: inline-block; transform: translateY(112%); transition: transform .95s cubic-bezier(.2,.8,.2,1); }
 .kh-in .kh-inner { transform: none; }
+/* page heroes (the first section of every page): a short entrance that needs no JavaScript, so the heading, text,
+   buttons and picture are fully shown within ~0.5 s on first load and after in-site navigation alike */
+@keyframes mk-rise { from { transform: translateY(108%); } to { transform: none; } }
+@keyframes mk-clip-down { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes mk-wipe-right { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes mk-fade { from { opacity: 0; } to { opacity: 1; } }
+main > section:first-child :is(.kh-inner, .rv-mask-up > .rv-inner) { animation: mk-rise .42s cubic-bezier(.2,.8,.2,1) both; }
+main > section:first-child .rv-clip-down { animation: mk-clip-down .45s cubic-bezier(.65,0,.2,1) min(var(--rv-delay, 0s), .1s) both; }
+main > section:first-child .rv-wipe-right { animation: mk-wipe-right .45s cubic-bezier(.65,0,.2,1) min(var(--rv-delay, 0s), .1s) both; }
+main > section:first-child :is(.rv-fade, .rv-scale-in) { animation: mk-fade .4s ease min(var(--rv-delay, 0s), .1s) both; }
+@media (prefers-reduced-motion: reduce) { main > section:first-child :is(.kh-inner, .rv-inner, .rv-clip-down, .rv-wipe-right, .rv-fade, .rv-scale-in) { animation: none !important; } }
 /* mobile menu */
 @keyframes nav-sheet-in { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
 @keyframes nav-item-in { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }

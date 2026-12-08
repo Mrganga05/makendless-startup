@@ -206,7 +206,7 @@ export default function StudioPage({ id }: { id: StudioId }) {
                   <Link href={o.href} className="group flex min-h-16 items-center justify-between gap-4 py-3">
                     <span>
                       <span className={`text-xs font-extrabold tracking-[0.3em] ${o.id === "create" ? "text-[color:var(--cyan-ink)]" : o.id === "build" ? "text-violet" : "text-[color:var(--lavender-ink)]"}`}>{o.verb}</span>
-                      <span className="block text-xl font-extrabold">{o.name}{o.beta && <>{" "}<span className="ml-1 align-middle text-[11px] font-bold uppercase tracking-widest text-violet">Beta</span></>}</span>
+                      <span className="block text-xl font-extrabold">{o.name}{o.beta && <>{" "}<span className="ml-1 align-middle text-xs font-bold uppercase tracking-widest text-violet">Beta</span></>}</span>
                     </span>
                     <Arrow className="transition-transform group-hover:translate-x-1" />
                   </Link>

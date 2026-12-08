@@ -38,8 +38,9 @@ export default function ReelCard({ reel, sizes = "(min-width: 1280px) 270px, (mi
     const other = (e: Event) => { if ((e as CustomEvent).detail !== reel.id) { pinned.current = false; vid.current?.pause(); } };
     window.addEventListener(EVENT, other);
     const io = new IntersectionObserver(([en]) => { if (!en.isIntersecting) { pinned.current = false; vid.current?.pause(); } }, { threshold: 0.15 });
-    const soon = new IntersectionObserver(([en]) => { if (en.isIntersecting) { setNear(true); soon.disconnect(); } }, { rootMargin: "300px" });
-    if (box.current) { io.observe(box.current); soon.observe(box.current); }
+    /* "near" = the slider this card sits in is within 600px of the screen (a card to the side inside the slider never intersects on its own) */
+    const soon = new IntersectionObserver(([en]) => { if (en.isIntersecting) { setNear(true); soon.disconnect(); } }, { rootMargin: "600px 0px" });
+    if (box.current) { io.observe(box.current); soon.observe(box.current.closest(".slider") || box.current); }
     const v = vid.current;
     return () => { window.removeEventListener(EVENT, other); io.disconnect(); soon.disconnect(); if (v && PLAYING.delete(v)) mark(); };
   }, [reel.id]);
@@ -77,7 +78,7 @@ export default function ReelCard({ reel, sizes = "(min-width: 1280px) 270px, (mi
 
   return (
     <article ref={box} className={`reel ${playing ? "is-playing" : ""} ${className}`} onPointerEnter={onEnter} onPointerLeave={onLeave}>
-      <Image src={reel.poster} alt={`${reel.title}: ${reel.text}. A reel we edited.`} fill sizes={sizes} priority={priority} className="reel-poster" />
+      <Image src={reel.poster} alt={`${reel.title}: ${reel.text}. A reel we edited.`} fill sizes={sizes} priority={priority} loading={priority ? undefined : near ? "eager" : "lazy"} className="reel-poster" />
       <video
         ref={vid} className="reel-video" src={near ? reel.video : undefined} muted={muted} playsInline loop preload="none" aria-hidden="true" tabIndex={-1}
         onPlaying={(e) => { setPlaying(true); setWaiting(false); PLAYING.add(e.currentTarget); mark(); }}

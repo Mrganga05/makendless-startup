@@ -2,8 +2,7 @@
 /* Floating "Chat on WhatsApp" button (every page except /admin) and the footer social icons.
    Number, message and links come from data/owner.ts via data/settings.ts. */
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { openChat } from "./ChatWidget";
+import { useEffect } from "react";
 import { SETTINGS, whatsappTo } from "../data/settings";
 
 const WA = "M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z";
@@ -31,24 +30,20 @@ export function Socials({ className = "" }: { className?: string }) {
   );
 }
 
-/* Desktop: true when page content (text, a link, a picture, a video) is under the round buttons. */
-const MEDIA = "a,button,input,select,textarea,label,img,video,canvas,iframe,[role=img]";
+/* True when something the visitor needs (a link, button, form field, FAQ question or studio/price card) is under the
+   round buttons; then they step aside until it has scrolled away. Plain text and pictures do not count. */
+const PROTECTED = "a,button,input,select,textarea,label,summary,[role=button],[role=tab],.stu-gate,.svc-chip,.svc-combo,.svc-card";
 function under(x: number, y: number) {
-  const el = document.elementsFromPoint(x, y).find((e) => !e.closest(".wa-float, .mk-chat-fab"));
+  const el = document.elementsFromPoint(x, y).find((e) => !e.closest(".wa-float, .mk-chat-fab, .mk-chat"));
   if (!el || el === document.documentElement || el === document.body) return false;
-  if (el.closest(".hx")) return false; // on the first screen (the hero) the buttons always show
-  if (el.closest(MEDIA)) return true;
-  if (!el.textContent?.trim()) return false;
-  const r = document.createRange(); r.selectNodeContents(el);
-  return [...r.getClientRects()].some((b) => x >= b.left - 6 && x <= b.right + 6 && y >= b.top - 6 && y <= b.bottom + 6);
+  return !!el.closest(PROTECTED);
 }
 function useFloatGuard() {
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 768px)"), root = document.documentElement;
+    const root = document.documentElement;
     let raf = 0;
     const check = () => {
       raf = 0;
-      if (!mq.matches) { root.removeAttribute("data-float-away"); return; }
       const hit = [...document.querySelectorAll<HTMLElement>(".wa-float, .mk-chat-fab")].some((f) => {
         const b = f.getBoundingClientRect(); if (!b.width) return false;
         const xs = [b.left - 4, b.left + 6, b.left + b.width / 2, b.right - 6, b.right + 4], ys = [b.top - 4, b.top + 6, b.top + b.height / 2, b.bottom - 6, b.bottom + 4];
@@ -61,37 +56,6 @@ function useFloatGuard() {
     window.addEventListener("scroll", later, { passive: true }); window.addEventListener("resize", later); later();
     return () => { window.clearInterval(id); cancelAnimationFrame(raf); window.removeEventListener("scroll", later); window.removeEventListener("resize", later); root.removeAttribute("data-float-away"); };
   }, []);
-}
-
-/* Phones and small tablets (below 768px): ONE round button that opens a small menu with both ways to reach us. */
-const CHAT = "M20 12.5a7.5 7.5 0 0 1-11 6.6L4 20l1-4.4A7.5 7.5 0 1 1 20 12.5Z";
-function Dock({ wa }: { wa: string }) {
-  const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const away = (e: Event) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
-    document.addEventListener("pointerdown", away); document.addEventListener("keydown", esc);
-    return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("keydown", esc); };
-  }, [open]);
-  return (
-    <div ref={box} className="mk-dock" data-open={open ? "true" : undefined}>
-      {open && (
-        <ul id="mk-dock-menu" className="mk-dock-menu">
-          <li><a href={wa} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={WA} /></svg>Chat on WhatsApp</a></li>
-          <li><button type="button" onClick={() => { setOpen(false); openChat(); }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={CHAT} /></svg>Ask our assistant</button></li>
-        </ul>
-      )}
-      <button type="button" className="mk-dock-btn" aria-expanded={open} aria-controls="mk-dock-menu" aria-label={open ? "Close contact options" : "Chat on WhatsApp or ask our assistant"} onClick={() => setOpen((v) => !v)}>
-        {open
-          ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
-          : <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={WA} /></svg>}
-        {/* small AI sparkle: the same button also opens our assistant */}
-        {!open && <span className="mk-dock-ai" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4L12 2Z" /></svg></span>}
-      </button>
-    </div>
-  );
 }
 
 /* The buttons appear on their own 1.5 s after the page has loaded (html[data-floats-on]); no scroll or tap needed. */
@@ -113,11 +77,10 @@ export default function WhatsAppFloat() {
   if (!href || /^\/(admin|start-project|contact)(\/|$)/.test(path || "")) return null;
   return (
     <>
-      <a href={href} target="_blank" rel="noopener noreferrer" className="wa-float" aria-label="Chat on WhatsApp" title="Chat on WhatsApp">
+      <a href={href} target="_blank" rel="noopener noreferrer" className="wa-float" aria-label="Chat on WhatsApp">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={WA} /></svg>
-        <span className="wa-float-label">Chat on WhatsApp</span>
+        <span className="fab-tip" aria-hidden="true">Chat on WhatsApp</span>
       </a>
-      <Dock wa={href} />
     </>
   );
 }

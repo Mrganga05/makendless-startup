@@ -25,7 +25,7 @@ export function useReducedMotion() {
 export function useInView<T extends Element>(opts: { once?: boolean; margin?: string; threshold?: number } = {}) {
   const ref = useRef<T>(null);
   const [inView, setInView] = useState(false);
-  const { once = false, margin = "0px", threshold = 0.1 } = opts;
+  const { once = false, margin = "0px", threshold = 0.15 } = opts;
   const watched = useRef<{ el: Element | null; io: IntersectionObserver | null; done: boolean }>({ el: null, io: null, done: false });
   /* Runs after every render: (re)attaches when the element first appears or is swapped, so conditionally
      rendered targets are observed too (a one-shot effect missed them and they stayed "off-screen" forever). */
@@ -88,10 +88,32 @@ export function useTabs(count: number, index: number, setIndex: (i: number) => v
 }
 
 /* ---------- motion ---------- */
+/** Scroll reveal that never leaves content invisible:
+    - the server and the first render show the content as it is (visible, no JavaScript needed);
+    - on mount, only an element that is still BELOW the screen is "armed" (hidden off-screen), and it animates in
+      once 15% of it is on screen (or it was scrolled past);
+    - anything on screen when it mounts (first load, in-site navigation, Back) simply stays visible;
+      page heroes get a short CSS-only entrance instead (globals.css). */
+export function useReveal<T extends Element>() {
+  const ref = useRef<T>(null);
+  const [state, setState] = useState<"static" | "armed" | "in">("static");
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight && r.bottom > 0) return;
+    setState("armed");
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting || e.boundingClientRect.bottom < 0) { setState("in"); io.disconnect(); } }, { threshold: 0.15 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return [ref, state !== "armed"] as const;
+}
+
 type RevealKind = "mask-up" | "wipe-right" | "clip-down" | "scale-in" | "fade";
 /** Scroll-triggered reveal. Vary `kind` between elements; do not use the same one everywhere. CSS lives in globals.css (.rv-*). */
 export function Reveal({ children, kind = "mask-up", delay = 0, className = "", as: Tag = "div" }: { children: React.ReactNode; kind?: RevealKind; delay?: number; className?: string; as?: "div" | "span" | "li" | "p" }) {
-  const [ref, inView] = useInView<HTMLElement>({ once: true });
+  const [ref, inView] = useReveal<HTMLElement>();
   const T = Tag as "div";
   return (
     /* The observed host is never clipped; the clip/mask lives on the inner span (an element clipped to nothing
@@ -133,7 +155,7 @@ export function useFitText<T extends HTMLElement>(ref: React.RefObject<T | null>
 
 /** Headline that rises word by word out of a mask when scrolled into view. The full text stays readable to screen readers. */
 export function KineticHeading({ text, accent, as: Tag = "h2", className = "", id, accentClass = "prism-text" }: { text: string; accent?: string; as?: "h1" | "h2" | "h3"; className?: string; id?: string; accentClass?: string }) {
-  const [ref, inView] = useInView<HTMLHeadingElement>({ once: true });
+  const [ref, inView] = useReveal<HTMLHeadingElement>();
   useFitText(ref);
   const words = text.split(" ");
   const accentWords = accent ? accent.split(" ") : [];

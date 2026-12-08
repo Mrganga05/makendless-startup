@@ -44,7 +44,7 @@ export function LiveBrief({ values }: { values: BriefValues }) {
       <div className="px-6 pb-6 pt-5">
         <div className="flex items-center justify-between gap-3">
           <p className="text-xs font-bold uppercase tracking-[0.3em] text-light">Project brief</p>
-          <span className="rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-light ring-1 ring-white/30">Draft</span>
+          <span className="rounded-full px-2.5 py-1 text-xs font-bold uppercase tracking-[0.14em] text-light ring-1 ring-white/30">Draft</span>
         </div>
         <p className="for-live-studio mt-4 text-xl font-extrabold leading-tight text-light">{studioLabel(values.studio)}</p>
         <div className="mt-4 border-t border-white/12 pt-4"><Essentials values={values} tone="dark" /></div>
@@ -55,7 +55,7 @@ export function LiveBrief({ values }: { values: BriefValues }) {
             if (!rows.length) return null;
             return (
               <div key={g.title} className="border-t border-white/12 pt-3">
-                <p className="text-[11px] font-bold uppercase tracking-[0.22em]" style={{ color: "var(--acc)" }}>{g.title}</p>
+                <p className="text-xs font-bold uppercase tracking-[0.22em]" style={{ color: "var(--acc)" }}>{g.title}</p>
                 {rows.map((r) => (
                   <div key={r.label} className="for-row mt-2">
                     <dt className="text-xs font-semibold text-muted">{r.label}</dt>

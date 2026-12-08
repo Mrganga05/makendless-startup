@@ -8,7 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: `${SITE_NAME} — Creative & Technology Studio`,
     short_name: SITE_NAME,
     description: SITE_DESCRIPTION,
-    start_url: "/",
+    start_url: "/", // relative: always the domain the site is on (an absolute address on another domain is ignored)
     display: "standalone",
     background_color: T.navy900,
     theme_color: T.navy900,

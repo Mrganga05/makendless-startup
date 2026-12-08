@@ -2,7 +2,6 @@
  * Owner details for Privacy, Terms, FAQ and About.
  * Change a value here once and every page updates.
  */
-export const LIVE_URL = "https://makendless.vercel.app";
 
 export const OWNER = {
   email: "makendlessofficial@gmail.com",

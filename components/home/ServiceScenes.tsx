@@ -2,6 +2,7 @@
 /* One picture per service: what the customer writes to us, and what we make of it. Same layout as "Made for what you're building".
    Real work where we have it (data/work.ts); everything else carries an Example / Sample tag. Styles: app/styles/made.css */
 import { servicesOf } from "../../data/pricing";
+import { SETTINGS } from "../../data/settings";
 import { inr } from "../../lib/pricing";
 import { SERVICES, type ServiceId } from "./serviceIds";
 import { Creator, Get, Loop, Note, Store } from "./MadeScenes";
@@ -9,7 +10,7 @@ import { T, mixHex, rgbaOf } from "../../lib/tokens";
 
 const Bar = ({ text }: { text: string }) => <div className="mf-bar"><i /><i /><i /><em>{text}</em></div>;
 const Frame = ({ tone, note, get, tag, children }: { tone: string; note: string; get: string; tag: string; children: React.ReactNode }) => (
-  <div className={`mf mf-${tone}`}><Note text={note} /><div className="mf-art">{children}</div><Get>{get}</Get><em className="mf-tag">{tag}</em></div>
+  <div className={`mf mf-${tone}`}><Note text={note} /><div className="mf-art" aria-hidden="true">{children}</div><Get>{get}</Get><em className="mf-tag">{tag}</em></div>
 );
 
 const Long = () => (
@@ -73,7 +74,7 @@ const Apps = () => (
 );
 const Care = () => (
   <Frame tone="store" note="Our website is slow and some buttons stopped working." get="Fixed, updated and kept running." tag="Our own website, sample message">
-    <div className="mf-win"><Bar text="makendless.vercel.app" /><div className="mf-shop"><img loading="lazy" decoding="async" width={720} height={1350} src="/home/site-makendless.webp" alt="" /></div></div>
+    <div className="mf-win"><Bar text={new URL(SETTINGS.siteUrl).host} /><div className="mf-shop"><img loading="lazy" decoding="async" width={720} height={1350} src="/home/site-makendless.webp" alt="" /></div></div>
     <div className="mf-phone"><img loading="lazy" decoding="async" width={260} height={443} src="/home/mob-makendless.webp" alt="" /></div>
     <div className="mf-wa shop"><i /><span><b>Website Care</b>Contact form fixed</span></div>
   </Frame>

@@ -44,11 +44,12 @@ export default function ChatWidget() {
       {showFab && !open && (
         <button ref={fab} type="button" className={`mk-chat-fab${wa ? "" : " mk-chat-fab--solo"}`} onClick={() => setOpen(true)}
           onPointerEnter={() => { void loadPanel(); }} onFocus={() => { void loadPanel(); }}
-          aria-label="Open MAKENDLESS Assistant" aria-haspopup="dialog" title="Ask the MAKENDLESS Assistant">
+          aria-label="Ask the MAKENDLESS assistant" aria-haspopup="dialog">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M20 12.5a7.5 7.5 0 0 1-11 6.6L4 20l1-4.4A7.5 7.5 0 1 1 20 12.5Z" />
-            <path d="M12 9v3M10.5 10.5h3" />
+            <path d="M12 8.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1Z" fill="currentColor" stroke="none" />
           </svg>
+          <span className="fab-tip" aria-hidden="true">Ask the MAKENDLESS assistant</span>
         </button>
       )}
       {open && <ChatPanel onClose={close} />}

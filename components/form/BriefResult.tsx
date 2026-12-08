@@ -57,7 +57,7 @@ export default function BriefResult({ values, text, dateLabel, onEdit, onSend }:
     const picked = servicesFor(values.studio).filter((x) => values.services.includes(x.code)).map((x) => x.title);
     const brief = values.message.trim();
     return (
-      <div ref={heading as unknown as React.RefObject<HTMLDivElement>} tabIndex={-1} className="outline-none">
+      <div ref={heading as unknown as React.RefObject<HTMLDivElement>} tabIndex={-1} className="w-full min-w-0 outline-none">
         <SuccessScreen name={values.name} reference={reference} title="Your brief">
           <ul className="done-list">
             <li><span>Studio</span><span>{studioLabel(values.studio)}</span></li>
@@ -72,10 +72,10 @@ export default function BriefResult({ values, text, dateLabel, onEdit, onSend }:
     <div className="for-result grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-14" data-kind="ready">
       <div className="min-w-0">
         <h2 ref={heading} tabIndex={-1} className="for-anchor text-[clamp(1.7rem,6vw,2.75rem)] font-extrabold leading-[1.08] text-dark outline-none">Review your brief</h2>
-        <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-dark">Check the details, then press Start a project to send it to our team.</p>
+        <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-dark">Check the details, then press Send brief to send it to our team.</p>
         <div className="mt-6 flex flex-wrap gap-3">
           <button type="button" onClick={send} disabled={state === "sending"} data-loading={state === "sending"} className="for-btn for-btn-primary for-btn-lg">
-            {state === "sending" ? <><span className="for-spinner" aria-hidden="true" />Sending…</> : "Start a project"}
+            {state === "sending" ? <><span className="for-spinner" aria-hidden="true" />Sending…</> : "Send brief"}
           </button>
           <button type="button" onClick={onEdit} className="for-btn for-btn-ghost"><Icon d={ICON.edit} />Edit brief</button>
         </div>
