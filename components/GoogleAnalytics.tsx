@@ -1,7 +1,9 @@
 "use client";
 /* Google Analytics 4. Loads only when NEXT_PUBLIC_GA_ID is set (Vercel → Environment Variables), never on /admin.
-   Page views on every page change; the other events (Lead, Contact, ViewContent) come through trackPixel() in MetaPixel.tsx,
-   which sends them to both Meta and Google. */
+   Page views: counted ONCE each, by GA itself: the config sends the first one when the page loads, and GA4's
+   "page changes based on browser history events" (Enhanced measurement, on by default) sends one for every
+   client-side navigation. No manual page_view here, so nothing is counted twice.
+   The other events (Lead, Contact, ViewContent) come through trackPixel() in MetaPixel.tsx (sent to Meta and Google). */
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
@@ -17,7 +19,7 @@ if (typeof window !== "undefined" && ID && !location.pathname.startsWith("/admin
   w.dataLayer = w.dataLayer || [];
   w.gtag = function gtag() { (w.dataLayer as unknown[]).push(arguments); }; // eslint-disable-line prefer-rest-params
   w.gtag("js", new Date());
-  w.gtag("config", ID, { send_page_view: false });
+  w.gtag("config", ID); // sends the page_view of the first page
 }
 let loaded = false;
 function load() {
@@ -34,7 +36,6 @@ export default function GoogleAnalytics() {
   useEffect(() => {
     if (off) return;
     load();
-    (window as W).gtag?.("event", "page_view", { page_path: path, page_location: location.href, page_title: document.title });
   }, [path, off]);
   return null;
 }

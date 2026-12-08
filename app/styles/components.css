@@ -44,8 +44,9 @@
 /* ---- spacing system: the same space around every section of every page (owner's rules, 2026-12-07) ----
    every top-level section: --section-y above and below; page heroes keep their own top (room for the header);
    the final scene (.cta) and the slim referral strip keep their own layout */
-main section:not(section section):not(.cta):not(.refer-strip) { padding-block: var(--section-y); }
-main > section:first-child { padding-top: revert-layer; }
+main section:not(section section):not(.cta):not(.refer-strip):not(.hx) { padding-block: var(--section-y); }
+/* the home hero keeps its own top (room for the header, so the phone layout fits one screen) and gets --section-y below */
+main > section:first-child:not(.hx) { padding-top: revert-layer; }
 .hx { padding-bottom: var(--section-y); }
 /* the same side padding and content width everywhere */
 main section:is(.px-4, .px-5):not(section section) { padding-inline: var(--pad-x); }
@@ -311,3 +312,14 @@ html[data-drawer-open] :is(.wa-float, .mk-chat-fab, .mk-dock) { display: none; }
 /* ---- /start-project selection rows: price + remove button ---- */
 .svc-line-end { display: inline-flex; align-items: center; gap: .25rem; }
 .svc-line-discount .svc-line-end span { color: var(--success); }
+
+/* ---- phones (below 768px): the floating contact button sits 16px from the corner, under the hero cards, never on them ---- */
+@media (max-width: 767px) {
+  .mk-dock { right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px) + var(--svc-bar-h, 0px)); }
+}
+@media (max-width: 639px) {
+  /* the hero's last row ("Enter the … studio") ends 16px above the bottom, like the button, and stops 8px before it;
+     the cards above it end above the button's top edge */
+  .hx-in { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+  .hx-enter { margin-top: .75rem; margin-right: calc(16px + 3.25rem + 8px + env(safe-area-inset-right, 0px)); }
+}
