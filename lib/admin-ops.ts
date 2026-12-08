@@ -27,6 +27,7 @@ export const ENTITIES: Record<string, { table: Table; key: string; label: (r: Ro
   payment: { table: "payments", key: "id", label: (r) => `Payment: ₹${r.amount} on ${r.date}` },
   expense: { table: "expenses", key: "id", label: (r) => `Expense: ${r.item} ₹${r.amount}` },
   member: { table: "team_members", key: "email", label: (r) => `Team member: ${r.name || r.email}` },
+  code: { table: "referral_codes", key: "code", label: (r) => `Referral code: ${r.code} (${r.referrer_name})` },
 };
 
 export async function purgeOldTrash() {

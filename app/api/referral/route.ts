@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import { Conflict, findOne, insert } from "../../../lib/db";
 import { ipHash, tooMany } from "../../../lib/guard";
 import { makeCode, normalizePhone } from "../../../lib/referral";
+import { sendLeadAlert } from "../../../lib/alert";
+import { leadRef } from "../../../lib/lead-ref";
+import { SETTINGS } from "../../../data/settings";
 
 export const dynamic = "force-dynamic";
 
@@ -20,8 +23,10 @@ export async function POST(req: Request) {
     for (let i = 0; i < 6; i++) {
       try {
         const row = await insert("referral_codes", { code: makeCode(name), referrer_name: name, referrer_whatsapp: whatsapp, ip_hash: ip });
-        await insert("leads", { name, whatsapp, form: "Referral", lead_source: "Website", source_page: "/refer", status: "New", total_text: `Referral code ${row.code}`, ip_hash: ip }).catch(() => null);
-        return NextResponse.json({ code: row.code, existing: false });
+        const lead = await insert("leads", { name, whatsapp, form: "Referral", lead_source: "Website", source_page: "/refer", status: "New", total_text: `Referral code ${row.code}`, ip_hash: ip }).catch(() => null);
+        const ref = lead ? leadRef(String(lead.id), String(lead.created_at || "")) : "";
+        await sendLeadAlert(`New referral sign-up: ${name}`, [`New lead from the referral page (/refer)`, ``, `Name: ${name}`, `WhatsApp: https://wa.me/91${whatsapp}`, `Form: Refer and earn`, `Summary: referral code ${row.code}`, ref ? `Reference: ${ref}` : "", ``, lead ? `Open in admin: ${SETTINGS.siteUrl}/admin?lead=${lead.id}` : `Open in admin: ${SETTINGS.siteUrl}/admin`].filter((l, i, a) => l !== "" || a[i - 1] !== "").join("\n"));
+        return NextResponse.json({ code: row.code, existing: false, ref });
       } catch (e) {
         if (!(e instanceof Conflict)) throw e;
         const again = await findOne("referral_codes", "referrer_whatsapp", whatsapp);

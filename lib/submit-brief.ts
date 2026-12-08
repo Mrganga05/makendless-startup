@@ -6,10 +6,11 @@ export type Simulate = "error" | undefined;
 const DEV = process.env.NODE_ENV !== "production";
 export function readSimulate(value: string | undefined): Simulate { return DEV && value === "error" ? "error" : undefined; }
 
-export async function submitBrief(fields: Record<string, string | string[]>, simulate?: Simulate): Promise<void> {
+export async function submitBrief(fields: Record<string, string | string[]>, simulate?: Simulate): Promise<string> {
   if (DEV && simulate === "error") throw new Error("Simulated failure (dev-only ?simulate=error)");
   const r = await fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ source: "contact", ...fields }) });
-  const d = (await r.json().catch(() => ({}))) as { ok?: boolean };
+  const d = (await r.json().catch(() => ({}))) as { ok?: boolean; ref?: string };
   if (!r.ok || !d.ok) throw new Error("save failed");
   trackPixel("Lead"); // Meta Pixel + Google Analytics, only when their IDs are set
+  return d.ref || "";
 }

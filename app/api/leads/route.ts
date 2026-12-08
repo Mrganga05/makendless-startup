@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { SERVICES } from "../../../data/pricing";
 import { SETTINGS } from "../../../data/settings";
 import { sendLeadAlert } from "../../../lib/alert";
+import { leadRef } from "../../../lib/lead-ref";
 import { Conflict, insert } from "../../../lib/db";
 import { ipHash, tooMany } from "../../../lib/guard";
 import { clean, estimate, inr } from "../../../lib/pricing";
@@ -39,8 +40,8 @@ export async function POST(req: Request) {
     const contactServices = (Array.isArray(b.services) ? b.services : []).map((x) => String(x).slice(0, 80)).slice(0, 20);
     const items = contact
       ? contactServices.map((option) => ({ service: s(b.studio, 80), option, qty: 1, price: null }))
-      : est.lines.map((l) => ({ service: l.service, option: l.name, qty: l.qty, price: l.price, unit: l.unit, total: l.total }));
-    const main = [...new Set(contact ? (contactServices.length ? contactServices : [s(b.studio, 80) || "Project"]) : est.lines.map((l) => l.service))].slice(0, 3).join(" + ") || "Project";
+      : [...est.lines, ...(est.comboLine ? [est.comboLine] : [])].map((l) => ({ service: l.service, option: l.name, qty: l.qty, price: l.price, unit: l.unit, total: l.total }));
+    const main = [...new Set(contact ? (contactServices.length ? contactServices : [s(b.studio, 80) || "Project"]) : [...est.lines, ...(est.comboLine ? [est.comboLine] : [])].map((l) => (l.id.startsWith("combo:") ? l.name : l.service)))].slice(0, 3).join(" + ") || "Project";
     const totalText = contact ? "To be quoted" : est.totalText;
 
     /* Until the control-room SQL upgrade is run, the form/lead_source columns don't exist: save without them. */
@@ -67,7 +68,7 @@ export async function POST(req: Request) {
 
     const est$ = contact ? "to be quoted" : est.totalText;
     const text = [
-      `New lead from ${chatbot ? "the chatbot" : contact ? "the contact page" : "the services page"}`, ``,
+      `New lead from ${chatbot ? "the chatbot" : contact ? "the contact page (/contact)" : "Start a project (/start-project)"}`, `Reference: ${leadRef(String(lead.id), String(lead.created_at || ""))}`, ``,
       `Name: ${name}`, `WhatsApp: https://wa.me/91${whatsapp}`, b.email ? `Email: ${b.email}` : "", b.business ? `Business: ${b.business}` : "", ``,
       ...items.map((i) => `• ${i.service ? i.service + ": " : ""}${i.option}${i.qty > 1 ? ` × ${i.qty}` : ""}${i.price === null ? "" : ` — ${inr(Number((i as { total?: number }).total ?? i.price))}${(i as { unit?: string }).unit === "month" ? "/month" : ""}`}`),
       ...est.extras.map((x) => `  + ${x.name} (${x.service}) ${inr(x.price)}${x.monthly ? "/month" : ""}`),
@@ -80,7 +81,7 @@ export async function POST(req: Request) {
     ].filter((l, i, a) => l !== "" || a[i - 1] !== "").join("\n");
     await sendLeadAlert(`New lead: ${name}, ${main}, est. ${est$}`, text);
 
-    return NextResponse.json({ ok: true, referralApplied, code: referralApplied ? refOk?.code : null });
+    return NextResponse.json({ ok: true, referralApplied, code: referralApplied ? refOk?.code : null, ref: leadRef(String(lead.id), String(lead.created_at || "")) });
   } catch {
     return NextResponse.json({ ok: false, error: "save-failed" }, { status: 503 });
   }

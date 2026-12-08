@@ -1,7 +1,7 @@
 "use client";
 /* MAKENDLESS control room. Owner: everything. Team member: only the leads and projects assigned to them, no money.
    The server (app/api/admin/route.ts) enforces the same rules: this UI only hides what the API never sends. */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { SiteContent } from "../../data/content";
 import { WORK } from "../../data/work";
 import { inr } from "../../lib/pricing";
@@ -14,8 +14,8 @@ type Data = {
 };
 type Api = { ok: boolean; error?: string; [k: string]: any }; // eslint-disable-line @typescript-eslint/no-explicit-any
 
-const LEAD_STATUS = ["New", "Contacted", "Proposal", "Won", "Lost"];
-const STATUS_TONE: Record<string, string> = { New: "bg-[color-mix(in_srgb,_var(--lavender)_20%,_var(--white))] text-[color:var(--violet)]", Contacted: "bg-[color-mix(in_srgb,_var(--violet)_5%,_var(--white))] text-[color:var(--violet)]", Proposal: "bg-[color-mix(in_srgb,_var(--cyan)_5%,_var(--light-bg))] text-[color:color-mix(in_srgb,_var(--warning)_60%,_var(--navy-900))]", Won: "bg-[color-mix(in_srgb,_var(--cyan)_5%,_var(--light-bg))] text-[color:var(--success)]", Lost: "bg-[var(--light-bg)] text-[color:var(--muted-light)]" };
+const LEAD_STATUS = ["New", "Contacted", "Quoted", "Won", "Lost"];
+const STATUS_TONE: Record<string, string> = { New: "bg-[color-mix(in_srgb,_var(--lavender)_20%,_var(--white))] text-[color:var(--violet)]", Contacted: "bg-[color-mix(in_srgb,_var(--violet)_5%,_var(--white))] text-[color:var(--violet)]", Quoted: "bg-[color-mix(in_srgb,_var(--cyan)_5%,_var(--light-bg))] text-[color:color-mix(in_srgb,_var(--warning)_60%,_var(--navy-900))]", Won: "bg-[color-mix(in_srgb,_var(--cyan)_5%,_var(--light-bg))] text-[color:var(--success)]", Lost: "bg-[var(--light-bg)] text-[color:var(--muted-light)]" };
 const PROJECT_STATUS = ["Not started", "In progress", "In review", "Delivered", "Paid"];
 /* Where a lead came from, in the four words the team uses (+ Manual for hand-added / imported). */
 const SOURCE_KINDS = ["Form", "Referral", "Waitlist", "Chatbot", "Manual"];
@@ -61,7 +61,27 @@ const money = (p: Row) => {
   const adv = pays.filter((x) => x.kind === "Advance").reduce((s, x) => s + Number(x.amount || 0), 0);
   return { paid, adv, bal: paid - adv, pending: Math.max(0, Number(p.price || 0) - paid) };
 };
-const confirmDelete = () => confirm("Are you sure? It moves to Trash, where the Owner can restore it for 30 days.");
+const confirmDelete = (what = "this lead") => confirm(`Delete ${what}? You can undo for 10 seconds; after that it stays in Trash for 30 days, then it is removed for good.`);
+/* which form a lead came from */
+const FORMS: { id: string; label: string; test: (l: Row) => boolean }[] = [
+  { id: "start", label: "Start a project", test: (l) => l.form === "Start a Project" },
+  { id: "contact", label: "Contact", test: (l) => l.form === "Contact brief" },
+  { id: "refer", label: "Refer and earn", test: (l) => l.form === "Referral" },
+  { id: "chatbot", label: "Chatbot", test: (l) => l.form === "Chatbot" },
+  { id: "manual", label: "Added by hand / imported", test: (l) => !["Start a Project", "Contact brief", "Referral", "Chatbot"].includes(String(l.form)) },
+];
+/* "Deleted. Undo" for 10 seconds after any delete: restores from Trash */
+function UndoBar({ msg, ids, done }: { msg: string; ids: string[]; done: (restored: boolean) => void }) {
+  const [busy, setBusy] = useState(false);
+  const cb = useRef(done); cb.current = done;
+  useEffect(() => { const t = setTimeout(() => cb.current(false), 10000); return () => clearTimeout(t); }, []);
+  return (
+    <div role="status" className="fixed inset-x-0 bottom-4 z-[80] mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-4 rounded-full bg-ink px-5 py-2 text-white shadow-lg">
+      <span className="text-sm font-bold">{msg}</span>
+      <button type="button" disabled={busy} className="min-h-10 rounded-full bg-white px-4 text-sm font-bold text-dark" onClick={async () => { setBusy(true); for (const id of ids) await api({ action: "trash.restore", id }); done(true); }}>{busy ? "Restoring…" : "Undo"}</button>
+    </div>
+  );
+}
 
 const card = "rounded-2xl bg-white p-4 ring-1 ring-line sm:p-5";
 const lbl = "grid gap-1 text-sm font-bold";
@@ -218,9 +238,9 @@ function Home({ d, go }: { d: Data; go: (tab: string, id?: string) => void }) {
 }
 
 /* ---------------- Leads ---------------- */
-function LeadSheet({ lead, d, close, reload }: { lead: Row; d: Data; close: () => void; reload: () => void }) {
+function LeadSheet({ lead, d, close, reload, onDeleted }: { lead: Row; d: Data; close: () => void; reload: () => void; onDeleted: (ids: string[], msg: string) => void }) {
   const owner = d.me.role === "Owner";
-  const [f, setF] = useState({ name: lead.name || "", whatsapp: lead.whatsapp || "", email: lead.email || "", services: services(lead).join(", "), estimated_total: String(lead.estimated_total ?? ""), lead_source: lead.lead_source || "Website" });
+  const [f, setF] = useState({ name: lead.name || "", whatsapp: lead.whatsapp || "", email: lead.email || "", services: services(lead).join(", "), estimated_total: String(lead.estimated_total ?? ""), lead_source: lead.lead_source || "Website", business_name: lead.business_name || "", total_text: lead.total_text || "", est_delivery: lead.est_delivery || "", referral_code: lead.referral_code || "", footage_link: lead.footage_link || "", budget: lead.budget || "", timing: lead.timing || "", extra_notes: lead.extra_notes || "" });
   const [reason, setReason] = useState(lead.lost_reason || "");
   const [notes, setNotes] = useState(lead.notes || "");
   const [saved, setSaved] = useState("");
@@ -236,13 +256,13 @@ function LeadSheet({ lead, d, close, reload }: { lead: Row; d: Data; close: () =
     <Sheet title={lead.name} onClose={close}>
       <div className="grid gap-4">
         <div className="flex flex-wrap gap-2">
-          {wa ? <a href={wa} target="_blank" rel="noopener noreferrer" className="for-btn !min-h-11 bg-[var(--whatsapp)] text-white">WhatsApp</a> : <span className="text-sm text-muted-dark">No WhatsApp number{lead.email ? ` · ${lead.email}` : ""}</span>}
+          {wa ? <a href={wa} target="_blank" rel="noopener noreferrer" className="for-btn !min-h-11 bg-[var(--whatsapp)] text-[color:var(--navy-900)]">Message on WhatsApp</a> : <span className="text-sm text-muted-dark">No WhatsApp number{lead.email ? ` · ${lead.email}` : ""}</span>}
           {owner && !lead.project_id && <button type="button" className="for-btn for-btn-primary !min-h-11" onClick={async () => { const r = await run({ action: "lead.won", id: lead.id }); if (r.ok) close(); }}>Mark as Won → Project</button>}
           {lead.project_id && <span className="rounded-full bg-[color-mix(in_srgb,_var(--cyan)_5%,_var(--light-bg))] px-3 py-2 text-sm font-bold text-[color:var(--success)]">Won · project created</span>}
         </div>
         <Err text={err} />
         <div className={card}>
-          <p className="text-sm text-muted-dark">{nice(lead.created_at)} · Source: <b>{sourceOf(lead)}</b>{sourceDetail(lead) ? ` (${sourceDetail(lead)})` : ""}{lead.source_page ? ` · ${lead.source_page}` : ""}</p>
+          <p className="text-sm text-muted-dark">{lead.ref && <b className="text-dark">{lead.ref} · </b>}{nice(lead.created_at)} · Source: <b>{sourceOf(lead)}</b>{sourceDetail(lead) ? ` (${sourceDetail(lead)})` : ""}{lead.source_page ? ` · ${lead.source_page}` : ""}</p>
           {items.length > 0 && <ul className="mt-2 text-sm">{items.map((i, k) => <li key={k}>• {i.option ? `${i.service}: ${i.option}` : i.service}{i.qty > 1 ? ` × ${i.qty}` : ""}</li>)}</ul>}
           {owner && <p className="mt-2 font-bold">Quote total: {quote(lead)}</p>}
           {lead.est_delivery && <p className="text-sm">Est. delivery: {lead.est_delivery}</p>}
@@ -267,6 +287,14 @@ function LeadSheet({ lead, d, close, reload }: { lead: Row; d: Data; close: () =
               <label className={lbl}>Lead source<select className="for-field" value={f.lead_source} onChange={(e) => setF({ ...f, lead_source: e.target.value })}>{SOURCES.map((s) => <option key={s}>{s}</option>)}</select></label>
               <label className={lbl}>Services<input className="for-field" value={f.services} onChange={(e) => setF({ ...f, services: e.target.value })} /></label>
               <label className={lbl}>Estimated price (₹)<input className="for-field" inputMode="numeric" value={f.estimated_total} onChange={(e) => setF({ ...f, estimated_total: e.target.value })} /></label>
+              <label className={lbl}>Business<input className="for-field" value={f.business_name} onChange={(e) => setF({ ...f, business_name: e.target.value })} /></label>
+              <label className={lbl}>Total shown to the client<input className="for-field" value={f.total_text} onChange={(e) => setF({ ...f, total_text: e.target.value })} /></label>
+              <label className={lbl}>Est. delivery<input className="for-field" value={f.est_delivery} onChange={(e) => setF({ ...f, est_delivery: e.target.value })} /></label>
+              <label className={lbl}>Referral code used<input className="for-field" value={f.referral_code} onChange={(e) => setF({ ...f, referral_code: e.target.value })} /></label>
+              <label className={lbl}>Budget<input className="for-field" value={f.budget} onChange={(e) => setF({ ...f, budget: e.target.value })} /></label>
+              <label className={lbl}>Timing<input className="for-field" value={f.timing} onChange={(e) => setF({ ...f, timing: e.target.value })} /></label>
+              <label className={`${lbl} sm:col-span-2`}>Link (footage, website)<input className="for-field" value={f.footage_link} onChange={(e) => setF({ ...f, footage_link: e.target.value })} /></label>
+              <label className={`${lbl} sm:col-span-2`}>Their brief / message<textarea className="for-field for-area-sm" value={f.extra_notes} onChange={(e) => setF({ ...f, extra_notes: e.target.value })} /></label>
             </div>
             <button className="for-btn for-btn-primary">Save details</button>
           </form>
@@ -283,7 +311,7 @@ function LeadSheet({ lead, d, close, reload }: { lead: Row; d: Data; close: () =
             </details>
           )}
         </div>
-        {owner && <button type="button" className="for-btn for-btn-ghost text-[color:var(--error)]" onClick={async () => { if (confirmDelete() && (await run({ action: "delete", entity: "lead", id: lead.id })).ok) close(); }}>Delete lead</button>}
+        {owner && <button type="button" className="for-btn for-btn-ghost text-[color:var(--error)]" onClick={async () => { if (!confirmDelete(lead.name)) return; const r = await run({ action: "delete", entity: "lead", id: lead.id }); if (r.ok) { close(); onDeleted(r.trashIds || [], `Deleted ${lead.name}.`); } }}>Delete lead</button>}
       </div>
     </Sheet>
   );
@@ -355,33 +383,59 @@ function NotesCell({ lead, reload }: { lead: Row; reload: () => void }) {
 function Leads({ d, reload, openId, setOpenId }: { d: Data; reload: () => void; openId: string; setOpenId: (id: string) => void }) {
   const owner = d.me.role === "Owner";
   const [status, setStatus] = useState("All");
-  const [kind, setKind] = useState("All");
+  const [form, setForm] = useState("all");
   const [q, setQ] = useState("");
   const [adding, setAdding] = useState(false);
-  const rows = d.leads.filter((l) => (status === "All" || l.status === status) && (kind === "All" || sourceOf(l) === kind) && (!q || `${l.name} ${l.whatsapp} ${l.email} ${services(l).join(" ")} ${l.referral_code || ""} ${l.notes || ""}`.toLowerCase().includes(q.toLowerCase())));
+  const [picked, setPicked] = useState<string[]>([]);
+  const [undo, setUndo] = useState<{ msg: string; ids: string[] } | null>(null);
+  const formTest = FORMS.find((x) => x.id === form)?.test;
+  /* newest first; search covers name, number, email, reference, services, code and notes */
+  const rows = d.leads.filter((l) => (status === "All" || l.status === status) && (!formTest || formTest(l)) && (!q || `${l.name} ${l.whatsapp} ${l.email} ${l.ref || ""} ${services(l).join(" ")} ${l.referral_code || ""} ${l.notes || ""} ${l.extra_notes || ""}`.toLowerCase().includes(q.toLowerCase())))
+    .sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")));
   const open = d.leads.find((l) => l.id === openId);
+  const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
+  const allOn = rows.length > 0 && rows.every((l) => picked.includes(l.id));
+  const deleted = useCallback((ids: string[], msg: string) => { setPicked([]); reload(); if (ids.length) setUndo({ ids, msg }); }, [reload]);
+  const bulkDelete = async () => {
+    if (!picked.length || !confirmDelete(`${picked.length} lead${picked.length > 1 ? "s" : ""}`)) return;
+    const r = await api({ action: "delete.many", entity: "lead", ids: picked });
+    if (!r.ok) return alert(r.error || "Couldn't delete.");
+    deleted(r.trashIds || [], `Deleted ${picked.length} lead${picked.length > 1 ? "s" : ""}.`);
+  };
+  const exportAll = () => {
+    const head = ["Reference", "Date", "Name", "WhatsApp", "Email", "Business", "Form", "Status", "Services", "Quote", "Referral code", "Brief", "Notes"];
+    const body = [...d.leads].sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || ""))).map((l) => [l.ref || "", String(l.created_at || "").slice(0, 10), l.name || "", l.whatsapp || "", l.email || "", l.business_name || "", String(l.form || "Manual"), l.status || "", services(l).join(", "), quote(l), l.referral_code || "", l.extra_notes || "", l.notes || ""] as Cell[]);
+    downloadCsv(`MAKENDLESS all leads ${TODAY()}`, head, body);
+  };
   const cols: Col[] = [
-    { label: "Name", get: (l) => <span className={late(l) ? "font-bold text-[color:var(--error)]" : "font-bold"} title={late(l) ? "New for over 24 hours" : undefined}>{l.name}</span>, raw: (l) => l.name },
+    ...(owner ? [{ label: "Select", get: (l: Row) => <input type="checkbox" aria-label={`Select ${l.name}`} className="h-5 w-5" checked={picked.includes(l.id)} onClick={stop} onChange={() => toggle(l.id)} />, raw: () => "" }] : []),
+    { label: "Name", get: (l) => <span className={late(l) ? "font-bold text-[color:var(--error)]" : "font-bold"} title={late(l) ? "New for over 24 hours" : undefined}>{l.name}{l.ref && <span className="block text-xs font-normal text-muted-dark">{l.ref}</span>}</span>, raw: (l) => l.name },
     { label: "WhatsApp", get: (l) => (l.whatsapp ? <a href={`https://wa.me/91${String(l.whatsapp).slice(-10)}`} target="_blank" rel="noopener noreferrer" onClick={stop} className="font-bold text-[color:var(--success)] underline">{l.whatsapp}</a> : (l.email || "—")), raw: (l) => l.whatsapp },
     { label: "Services", get: (l) => services(l).join(", ") || "—", raw: (l) => services(l).join(", ") },
     ...(owner ? [{ label: "Quote total", get: (l: Row) => <span className="whitespace-nowrap tabular-nums">{quote(l)}</span>, raw: (l: Row) => estimate(l) }] : []),
     { label: "Referral code", get: (l) => { const rc = refCode(l, d.codes); return rc ? <span className="whitespace-nowrap">{rc.code}{rc.own && <span className="block text-xs text-muted-dark">their own code</span>}</span> : "—"; }, raw: (l) => refCode(l, d.codes)?.code || "" },
-    { label: "Source", get: (l) => <span><b>{sourceOf(l)}</b>{sourceDetail(l) && <span className="block text-xs text-muted-dark">{sourceDetail(l)}</span>}</span>, raw: (l) => sourceOf(l) },
+    { label: "Form", get: (l) => <span><b>{FORMS.find((x) => x.test(l))?.label ?? "—"}</b>{sourceDetail(l) && sourceOf(l) === "Manual" && <span className="block text-xs text-muted-dark">{sourceDetail(l)}</span>}</span>, raw: (l) => FORMS.find((x) => x.test(l))?.label ?? "" },
     { label: "Date", get: (l) => <span className="whitespace-nowrap">{nice(l.created_at)}</span>, raw: (l) => String(l.created_at).slice(0, 10) },
     { label: "Status", get: (l) => <StatusSelect key={l.status} lead={l} reload={reload} />, raw: (l) => l.status + (l.status === "Lost" && l.lost_reason ? ` (${l.lost_reason})` : "") },
     { label: "Notes", get: (l) => <NotesCell key={l.updated_at} lead={l} reload={reload} />, raw: (l) => l.notes || "" },
-    { label: "Assigned to", get: (l) => memberName(l.assigned_to, d.team), raw: (l) => l.assigned_to || "" },
   ];
   return (
     <div className="grid gap-3">
       <div className="flex gap-2 overflow-x-auto pb-1">{["All", ...LEAD_STATUS].map((s) => <button type="button" key={s} className={chip(status === s)} onClick={() => setStatus(s)}>{s} {s === "All" ? d.leads.length : d.leads.filter((l) => l.status === s).length}</button>)}</div>
       <div className="grid gap-2 sm:grid-cols-[1fr_14rem]">
-        <input className="for-field" placeholder="Search name, number, service, code, notes" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search leads" />
-        <select className="for-field" value={kind} onChange={(e) => setKind(e.target.value)} aria-label="Source">{["All", ...SOURCE_KINDS].map((x) => <option key={x} value={x}>{x === "All" ? "All sources" : x}</option>)}</select>
+        <input className="for-field" placeholder="Search name, number, reference, service, code, notes" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search leads" />
+        <select className="for-field" value={form} onChange={(e) => setForm(e.target.value)} aria-label="Form">{[{ id: "all", label: "All forms" }, ...FORMS].map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</select>
       </div>
-      <List name="Leads" cols={cols} rows={rows} onOpen={(l) => setOpenId(l.id)} tools={owner && <><button type="button" className="for-btn for-btn-primary !min-h-10 !px-4 text-sm" onClick={() => setAdding(true)}>+ Add lead</button><ImportCsv entity="leads" done={reload} /></>} />
-      {open && <LeadSheet key={open.id + open.updated_at} lead={open} d={d} close={() => setOpenId("")} reload={reload} />}
+      <List name="Leads" cols={cols} rows={rows} onOpen={(l) => setOpenId(l.id)} tools={owner && <>
+        <button type="button" className="for-btn for-btn-primary !min-h-10 !px-4 text-sm" onClick={() => setAdding(true)}>+ Add lead</button>
+        <ImportCsv entity="leads" done={reload} />
+        <button type="button" className="for-btn for-btn-ghost !min-h-10 !px-3 text-sm" onClick={exportAll}>Export all leads (CSV)</button>
+        {rows.length > 0 && <label className="flex min-h-10 items-center gap-2 text-sm font-bold"><input type="checkbox" className="h-5 w-5" checked={allOn} onChange={() => setPicked(allOn ? [] : rows.map((l) => l.id))} />Select all</label>}
+        {picked.length > 0 && <button type="button" className="for-btn for-btn-ghost !min-h-10 !px-3 text-sm text-[color:var(--error)]" onClick={bulkDelete}>Delete selected ({picked.length})</button>}
+      </>} />
+      {open && <LeadSheet key={open.id + open.updated_at} lead={open} d={d} close={() => setOpenId("")} reload={reload} onDeleted={deleted} />}
       {adding && <AddLead d={d} close={() => setAdding(false)} reload={reload} />}
+      {undo && <UndoBar msg={undo.msg} ids={undo.ids} done={(restored) => { setUndo(null); if (restored) reload(); }} />}
     </div>
   );
 }
@@ -601,6 +655,7 @@ function Team({ d, reload }: { d: Data; reload: () => void }) {
 function Referrals({ d, reload, go }: { d: Data; reload: () => void; go: (tab: string, id?: string) => void }) {
   const reward = Number(d.settings?.referral_reward || 500), min = Number(d.settings?.referral_min || 2000);
   const [openCode, setOpenCode] = useState("");
+  const [undo, setUndo] = useState<{ msg: string; ids: string[] } | null>(null);
   const projectOf = (l: Row) => d.projects.find((p) => p.lead_id === l.id || (l.project_id && p.id === l.project_id));
   /* Leads brought = every lead that came in with this code (the website re-checks codes before saving them). */
   const brought = (code: string) => d.leads.filter((l) => l.referral_code === code);
@@ -611,7 +666,7 @@ function Referrals({ d, reload, go }: { d: Data; reload: () => void; go: (tab: s
   const cols: Col[] = [
     { label: "Referrer", get: (c) => <b>{c.referrer_name}</b>, raw: (c) => c.referrer_name },
     { label: "WhatsApp", get: (c) => <a href={`https://wa.me/91${String(c.referrer_whatsapp).slice(-10)}`} target="_blank" rel="noopener noreferrer" onClick={stop} className="font-bold text-[color:var(--success)] underline">{c.referrer_whatsapp}</a>, raw: (c) => c.referrer_whatsapp },
-    { label: "Code", get: (c) => <span className="whitespace-nowrap">{c.code}</span>, raw: (c) => c.code },
+    { label: "Code", get: (c) => <span className="whitespace-nowrap">{c.code}{c.inactive && <span className="block text-xs font-bold text-[color:var(--error)]">Deactivated</span>}</span>, raw: (c) => c.code + (c.inactive ? " (deactivated)" : "") },
     { label: "Joined", get: (c) => <span className="whitespace-nowrap">{nice(c.created_at)}</span>, raw: (c) => String(c.created_at).slice(0, 10) },
     { label: "Leads brought", get: (c) => { const n = brought(c.code).length; return n ? <span className="font-extrabold">{n} · see leads →</span> : "0"; }, raw: (c) => brought(c.code).length },
     { label: "Won", get: (c) => String(won(c.code).length), raw: (c) => won(c.code).length },
@@ -625,12 +680,14 @@ function Referrals({ d, reload, go }: { d: Data; reload: () => void; go: (tab: s
       <div className="grid grid-cols-3 gap-3"><Stat label="Referrers" value={String(rows.length)} /><Stat label="Leads they brought" value={String(total)} /><Stat label="Won" value={String(rows.reduce((s, c) => s + won(c.code).length, 0))} /></div>
       <p className="text-sm text-muted-dark">Click a referrer to see the leads they brought. A reward of {inr(reward)} is earned when a referred client&apos;s project of {inr(min)} or more is fully paid. Change these numbers in Settings.</p>
       <List name="Referrals" cols={cols} rows={rows} onOpen={(c) => setOpenCode(c.code)} />
+      {undo && <UndoBar msg={undo.msg} ids={undo.ids} done={(restored) => { setUndo(null); if (restored) reload(); }} />}
       {open && (
         <Sheet title={`${open.referrer_name} · ${open.code}`} onClose={() => setOpenCode("")}>
           <div className="grid gap-4">
             <a href={`https://wa.me/91${String(open.referrer_whatsapp).slice(-10)}`} target="_blank" rel="noopener noreferrer" className="for-btn !min-h-11 w-fit bg-[var(--whatsapp)] text-white">WhatsApp {open.referrer_name.split(" ")[0]}</a>
             <div className="grid grid-cols-3 gap-3"><Stat label="Leads brought" value={String(brought(open.code).length)} /><Stat label="Won" value={String(won(open.code).length)} /><Stat label="Reward owed" value={inr(Math.max(0, owed(open)))} /></div>
             <p className="text-sm text-muted-dark">Joined {nice(open.created_at)} · {open.referrer_whatsapp}</p>
+            <CodeTools key={open.code + String(open.inactive) + open.referrer_name + open.referrer_whatsapp} c={open} reload={reload} onDeleted={(ids) => { setOpenCode(""); reload(); if (ids.length) setUndo({ ids, msg: `Deleted ${open.code}.` }); }} />
             <div className="grid gap-2">
               <p className="font-extrabold">Leads they brought</p>
               {brought(open.code).map((l) => { const p = projectOf(l); return (
@@ -645,6 +702,30 @@ function Referrals({ d, reload, go }: { d: Data; reload: () => void; go: (tab: s
           </div>
         </Sheet>
       )}
+    </div>
+  );
+}
+
+/* one referral code: edit the referrer, switch the code off/on, delete it (with Undo) */
+function CodeTools({ c, reload, onDeleted }: { c: Row; reload: () => void; onDeleted: (ids: string[]) => void }) {
+  const [f, setF] = useState({ referrer_name: String(c.referrer_name || ""), referrer_whatsapp: String(c.referrer_whatsapp || "") });
+  const [err, setErr] = useState("");
+  const [saved, setSaved] = useState("");
+  const run = async (body: object) => { const r = await api(body); if (!r.ok) setErr(r.error || "Something went wrong."); else { setErr(""); reload(); } return r; };
+  return (
+    <div className={`${card} grid gap-3`}>
+      <p className="font-extrabold">Edit this code</p>
+      <form className="grid gap-3 sm:grid-cols-2" onSubmit={async (e) => { e.preventDefault(); const r = await run({ action: "code.update", code: c.code, patch: f }); setSaved(r.ok ? "Saved." : ""); }}>
+        <label className={lbl}>Referrer name<input className="for-field" value={f.referrer_name} onChange={(e) => setF({ ...f, referrer_name: e.target.value })} /></label>
+        <label className={lbl}>WhatsApp<input className="for-field" inputMode="tel" value={f.referrer_whatsapp} onChange={(e) => setF({ ...f, referrer_whatsapp: e.target.value })} /></label>
+        <span className="flex items-center gap-3 sm:col-span-2"><button className="for-btn for-btn-primary w-fit !px-5">Save</button>{saved && <span role="status" className="text-sm font-bold text-[color:var(--success)]">{saved}</span>}</span>
+      </form>
+      <Err text={err} />
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className="for-btn for-btn-ghost" onClick={() => run({ action: "code.active", code: c.code, active: !!c.inactive })}>{c.inactive ? "Activate code" : "Deactivate code"}</button>
+        <button type="button" className="for-btn for-btn-ghost text-[color:var(--error)]" onClick={async () => { if (!confirmDelete(`the code ${c.code}`)) return; const r = await run({ action: "delete", entity: "code", id: c.code }); if (r.ok) onDeleted(r.trashIds || []); }}>Delete code</button>
+      </div>
+      {c.inactive && <p className="text-sm text-muted-dark">Deactivated: the website refuses this code until you activate it again.</p>}
     </div>
   );
 }

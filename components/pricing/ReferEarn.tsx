@@ -2,12 +2,19 @@
 /* "Refer and earn": a unique code per referrer (same WhatsApp number = same code), share on WhatsApp or copy.
    Used on the /refer page. */
 import Link from "next/link";
-import SuccessNext from "../SuccessNext";
+import SuccessScreen from "../SuccessScreen";
 import { useState } from "react";
 import { COPY, REFERRAL, referralRule } from "../../data/pricing";
 import { trackPixel } from "../MetaPixel";
 import { SETTINGS, whatsappShare } from "../../data/settings";
 import { normalizePhone } from "../../lib/referral";
+
+/* for a referrer, "what happens next" is about their link (amounts from data/pricing.ts) */
+const REFER_STEPS = [
+  "Share your link with a business or creator.",
+  `They get ₹${REFERRAL.discount} off their first order of ₹${REFERRAL.minTotal.toLocaleString("en-IN")} or more.`,
+  `You get ₹${REFERRAL.credit} off your next order once they have paid.`,
+];
 
 export default function ReferEarn({ standalone = false, titleAs }: { standalone?: boolean; titleAs?: "h1" | "h2" | "h3" }) {
   const Title = titleAs ?? (standalone ? "h2" : "h3");
@@ -19,6 +26,7 @@ export default function ReferEarn({ standalone = false, titleAs }: { standalone?
   const [fieldErr, setFieldErr] = useState<{ name?: string; phone?: string }>({});
   const [busy, setBusy] = useState(false);
   const [code, setCode] = useState("");
+  const [reference, setReference] = useState("");
   const [copied, setCopied] = useState(false);
   const link = `${SETTINGS.siteUrl}/?ref=${code}`;
 
@@ -32,9 +40,9 @@ export default function ReferEarn({ standalone = false, titleAs }: { standalone?
     setBusy(true);
     try {
       const r = await fetch("/api/referral", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, whatsapp: phone, hp }) });
-      const d = (await r.json()) as { code?: string; error?: string };
+      const d = (await r.json()) as { code?: string; error?: string; ref?: string };
       if (!r.ok || !d.code) throw new Error(d.error || "");
-      setCode(d.code); setStep("done");
+      setCode(d.code); setReference(d.ref || ""); setStep("done");
       trackPixel("Lead");
     } catch (x) {
       setErr((x as Error).message || "We couldn't create your link right now. Please try again in a minute.");
@@ -44,6 +52,21 @@ export default function ReferEarn({ standalone = false, titleAs }: { standalone?
     try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* clipboard blocked: the link is visible to copy by hand */ }
   };
 
+  /* after the link is made: the same success screen as every form, with the code, Copy and Share */
+  if (step === "done") {
+    return (
+      <div id="refer" className="svc-refer-card scroll-mt-24 text-dark" data-tone="light">
+        <SuccessScreen name={name} reference={reference} title="Your referral code" steps={REFER_STEPS} waText={`Hi MAKENDLESS, I just got my referral code ${code}.`}>
+          <p className="text-[clamp(1.2rem,4.6vw,1.6rem)] font-extrabold tracking-wide [overflow-wrap:anywhere]">{code}</p>
+          <p className="mt-2 break-all rounded-xl bg-paper px-4 py-3 text-[15px] font-semibold">{link}</p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <button type="button" className="for-btn for-btn-secondary" onClick={copy}>{copied ? "✓ Copied" : "Copy link"}</button>
+            <a className="for-btn for-btn-primary" href={whatsappShare(COPY.referShare(link))} target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
+          </div>
+        </SuccessScreen>
+      </div>
+    );
+  }
   return (
     <div id="refer" role="region" aria-labelledby="refer-title" className={`svc-refer scroll-mt-24 ${standalone ? "" : "mt-10 md:mt-14"}`}>
       <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-14">
@@ -74,18 +97,6 @@ export default function ReferEarn({ standalone = false, titleAs }: { standalone?
               <button type="submit" className="for-btn for-btn-primary for-btn-lg" disabled={busy} data-loading={busy}>{busy ? "Creating…" : "Get my referral link"}</button>
               <p className="text-sm text-muted-dark">We use these details only to reply to you. <Link href="/privacy" className="for-link">Privacy policy</Link></p>
             </form>
-          )}
-          {step === "done" && (
-            <div className="grid gap-4">
-              <p className="svc-h4 !mb-0">Your code</p>
-              <p className="text-[clamp(1.2rem,4.6vw,1.75rem)] font-extrabold tracking-wide [overflow-wrap:anywhere]">{code}</p>
-              <p className="break-all rounded-xl bg-paper px-4 py-3 text-[15px] font-semibold">{link}</p>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <a className="for-btn for-btn-primary" href={whatsappShare(COPY.referShare(link))} target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
-                <button type="button" className="for-btn for-btn-secondary" onClick={copy}>{copied ? "✓ Copied" : "Copy link"}</button>
-              </div>
-              <SuccessNext note="share your link. We'll message you on WhatsApp within 24 hours." secondary className="mt-2 border-t border-[color:var(--line-light)] pt-5" />
-            </div>
           )}
         </div>
       </div>

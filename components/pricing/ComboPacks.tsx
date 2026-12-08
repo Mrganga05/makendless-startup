@@ -1,25 +1,22 @@
 "use client";
 /* Combo packs: the cards are one component (ComboList), used for all six packs on /studios and for three of them
    in "Popular packages" on the homepage. "Add this pack" selects everything inside the pack. All data: data/pricing.ts. */
-import { useMemo } from "react";
 import { combos, COPY } from "../../data/pricing";
-import { estimate, inr } from "../../lib/pricing";
+import { inr } from "../../lib/pricing";
 import { Eyebrow, KineticHeading } from "../ui";
 import { useSelection } from "./state";
 
 export function ComboList({ ids, className = "" }: { ids?: string[]; className?: string }) {
-  const { sel, ref, addCombo } = useSelection();
-  const applied = useMemo(() => estimate(sel, !!ref).combo?.id, [sel, ref]);
+  const { sel, addCombo, removeCombo } = useSelection();
   const list = ids ? ids.map((id) => combos.find((c) => c.id === id)).filter((c): c is (typeof combos)[number] => !!c) : combos;
   return (
     <ul className={`svc-combos ${className}`}>
       {list.map((c) => {
-        const has = c.items.every((i) => (sel.items[i.id] ?? 0) >= i.qty);
+        const has = sel.combo === c.id;
         return (
-          <li key={c.id} id={`combo-${c.id}`} className="svc-combo" data-applied={applied === c.id}>
+          <li key={c.id} id={`combo-${c.id}`} className="svc-combo" data-applied={has}>
             <div className="svc-combo-top">
               {c.tag ? <span className="svc-tag">{c.tag}</span> : <span />}
-              {applied === c.id && <span className="svc-badge">Applied</span>}
             </div>
             <h3 className="svc-combo-name">{c.name}</h3>
             <p className="svc-combo-inside">{c.inside}</p>
@@ -27,8 +24,9 @@ export function ComboList({ ids, className = "" }: { ids?: string[]; className?:
               <b>{inr(c.price)}{c.monthly ? "/month" : ""}</b> <s aria-label={`Normal price ${inr(c.normal)}${c.monthly ? " a month" : ""}`}>{inr(c.normal)}{c.monthly ? "/month" : ""}</s>
             </p>
             <p className="svc-combo-save">Save {inr(c.save)}</p>
-            <button type="button" className="for-btn for-btn-primary svc-combo-btn" onClick={() => addCombo(c)} aria-pressed={has}>
-              {has ? "✓ Added" : "Add this pack"}
+            {/* one pack at a time: picking another replaces it; "✓ Added" removes it (Remove on hover, × on phones) */}
+            <button type="button" className="for-btn for-btn-primary svc-combo-btn sel-btn" onClick={() => (has ? removeCombo() : addCombo(c))} aria-pressed={has} aria-label={has ? `Remove ${c.name}` : undefined}>
+              {has ? <><span className="sel-on">✓ Added</span><span className="sel-rm">Remove</span><span className="sel-x" aria-hidden="true">×</span></> : "Add this pack"}
             </button>
           </li>
         );

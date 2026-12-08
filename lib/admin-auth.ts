@@ -6,6 +6,7 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { countSince, devStore, findOne, insert, update } from "./db";
+import { OWNER } from "../data/owner";
 
 export const COOKIE = "mk_admin";
 const SB = process.env.SUPABASE_URL?.replace(/\/$/, "");
@@ -24,10 +25,14 @@ export function sessionValue(email: string) {
 }
 export const cookieOpts = { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax" as const, path: "/", maxAge: 7 * 86400 };
 
+/* Owner only (2026-12-08): the one account that can sign in is OWNER.email in data/owner.ts, with full access.
+   Every other email is refused here, so login AND every later request (currentMember) refuse it. */
 export async function teamMember(email: string): Promise<Member | null> {
-  const m = await findOne("team_members", "email", email.trim().toLowerCase());
-  if (!m || !m.active) return null;
-  return { email: String(m.email), name: String(m.name || ""), role: m.role === "Admin" ? "Admin" : "Member" };
+  const e = email.trim().toLowerCase();
+  if (e !== OWNER.email.toLowerCase()) return null;
+  const m = await findOne("team_members", "email", e).catch(() => null);
+  if (m && m.active === false) return null;
+  return { email: e, name: String(m?.name || "MAKENDLESS"), role: "Admin" };
 }
 
 export async function currentMember(): Promise<Member | null> {

@@ -6,6 +6,8 @@ import { findOne, insert, list, remove, update, upsert, type Row } from "../../.
 import { devStore } from "../../../lib/db";
 import { attemptKey, authReady, checkPassword, COOKIE, cookieOpts, currentMember, emailFromToken, passwordProblem, recordAttempt, sendPasswordReset, sessionValue, setPassword, setPasswordWithToken, teamMember, tooManyAttempts } from "../../../lib/admin-auth";
 import { ENTITIES, log, makeBackup, OWNER_EMAIL, purgeOldTrash, SETTING_DEFAULTS, settingsMap } from "../../../lib/admin-ops";
+import { inactiveCodes } from "../../../lib/referral-server";
+import { leadRef } from "../../../lib/lead-ref";
 import { CONTENT_TAG, loadContent } from "../../../lib/content";
 
 export const dynamic = "force-dynamic";
@@ -20,9 +22,11 @@ const needsDbUpdate = (e: unknown) => {
   throw e;
 };
 
-const LEAD_STATUS = ["New", "Contacted", "Proposal", "Won", "Lost"];
+const LEAD_STATUS = ["New", "Contacted", "Quoted", "Won", "Lost"];
+/* "Quoted" is stored as "Proposal" (the value the database already accepts), so no database change is needed. */
+const toDbStatus = (s: string) => (s === "Quoted" ? "Proposal" : s);
 /* Old name, kept readable until the database update renames it. */
-const statusOf = (v: unknown) => (v === "Quote sent" ? "Proposal" : String(v || "New"));
+const statusOf = (v: unknown) => (v === "Quote sent" || v === "Proposal" ? "Quoted" : String(v || "New"));
 const PROJECT_STATUS = ["Not started", "In progress", "In review", "Delivered", "Paid"];
 const EXPENSE_CAT = ["Software & tools", "Ads & marketing", "Domain & hosting", "Equipment", "Registration & legal", "Other"];
 const METHODS = ["UPI", "Payment link", "Cash", "Bank transfer"];
@@ -94,7 +98,8 @@ export async function GET() {
   if (!me) return json({ ok: false, login: true });
   const owner = me.role === "Admin";
   const [rawLeads, projects, team] = await Promise.all([list("leads"), projectsWithPayments(), list("team_members")]);
-  const leads = rawLeads.map((l): Row => ({ ...l, status: statusOf(l.status), notes: l.notes ?? "" }));
+  const leads = rawLeads.map((l): Row => ({ ...l, status: statusOf(l.status), notes: l.notes ?? "", ref: leadRef(String(l.id), String(l.created_at || "")) }))
+    .sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || ""))); // newest first
   const teamOut = team.map((t) => ({ email: t.email, name: t.name, role: t.role === "Admin" ? "Owner" : "Team member", active: t.active, whatsapp: owner ? t.whatsapp : "" }));
   const meOut = { email: me.email, name: me.name, role: owner ? "Owner" : "Team member" };
   if (!owner) {
@@ -109,13 +114,14 @@ export async function GET() {
     list("expenses"), list("referral_codes"), list("referral_uses"), list("trash"), list("activity_log", 500), list("backups"), settingsMap(), siteContent(),
   ]);
   return json({
-    ok: true, me: meOut, team: teamOut, leads, projects, expenses, codes, uses, settings, content,
+    ok: true, me: meOut, team: teamOut, leads, projects, expenses, uses, settings, content,
+    codes: await (async () => { const off = await inactiveCodes(); return codes.map((c) => ({ ...c, inactive: off.has(String(c.code)) })); })(),
     trash: trash.map((t) => ({ id: t.id, entity: t.entity, entity_id: t.entity_id, label: t.label, deleted_at: t.deleted_at, deleted_by: t.deleted_by })),
     activity, backups: backups.map((b) => ({ id: b.id, created_at: b.created_at })),
   });
 }
 
-type Body = { action?: string; email?: string; password?: string; token?: string; id?: string; patch?: Row; body?: string; code?: string; row?: Row; rows?: Row[]; entity?: string; settings?: Row; content?: SiteContent };
+type Body = { action?: string; ids?: string[]; active?: boolean; email?: string; password?: string; token?: string; id?: string; patch?: Row; body?: string; code?: string; row?: Row; rows?: Row[]; entity?: string; settings?: Row; content?: SiteContent };
 
 /* ============ POST: every change ============ */
 export async function POST(req: Request) {
@@ -182,7 +188,7 @@ export async function POST(req: Request) {
     if (!lead) return deny("Lead not found.", 404);
     if (!owner && lead.assigned_to !== me.email) return deny("You can only update leads assigned to you.", 403);
     const p = b.patch, patch: Row = {};
-    if (p.status !== undefined) patch.status = pick(p.status, LEAD_STATUS, statusOf(lead.status));
+    if (p.status !== undefined) patch.status = toDbStatus(pick(p.status, LEAD_STATUS, statusOf(lead.status)));
     if (p.lost_reason !== undefined) patch.lost_reason = str(p.lost_reason, 300);
     if (p.notes !== undefined) patch.notes = str(p.notes, 4000);
     if (owner) {
@@ -192,6 +198,15 @@ export async function POST(req: Request) {
       if (p.email !== undefined) patch.email = str(p.email, 254) || null;
       if (p.lead_source !== undefined) patch.lead_source = pick(p.lead_source, SOURCES, "Other");
       if (p.estimated_total !== undefined) patch.estimated_total = int(p.estimated_total);
+      /* every other field of the lead can be edited too */
+      if (p.business_name !== undefined) patch.business_name = str(p.business_name, 100) || null;
+      if (p.extra_notes !== undefined) patch.extra_notes = str(p.extra_notes, 2000) || null;
+      if (p.footage_link !== undefined) patch.footage_link = str(p.footage_link, 500) || null;
+      if (p.est_delivery !== undefined) patch.est_delivery = str(p.est_delivery, 120) || null;
+      if (p.budget !== undefined) patch.budget = str(p.budget, 120) || null;
+      if (p.timing !== undefined) patch.timing = str(p.timing, 120) || null;
+      if (p.total_text !== undefined) patch.total_text = str(p.total_text, 200) || null;
+      if (p.referral_code !== undefined) patch.referral_code = str(p.referral_code, 40).toUpperCase() || null;
       if (p.services !== undefined) patch.selections = { items: String(p.services).split(/[,+]/).map((x) => x.trim()).filter(Boolean).map((service) => ({ service })), extras: [] };
     }
     const old = Object.fromEntries(Object.keys(patch).map((k) => [k, lead[k]]));
@@ -317,10 +332,42 @@ export async function POST(req: Request) {
     if (b.entity === "member" && (b.id === OWNER_EMAIL || b.id === me.email)) return deny("You can't remove the Owner account.", 400);
     const data: Row = { ...row };
     if (b.entity === "project") data._payments = (await list("payments")).filter((x) => x.project_id === b.id);
-    await insert("trash", { entity: b.entity, entity_id: b.id, label: e.label(row), data, deleted_by: who });
+    if (b.entity === "code" && (await list("referral_uses")).some((u) => u.code === b.id)) return deny("Clients have already used this code, so it can't be deleted. Deactivate it instead.", 409);
+    const t = await insert("trash", { entity: b.entity, entity_id: b.id, label: e.label(row), data, deleted_by: who });
     if (b.entity === "project") await remove("payments", "project_id", [b.id]);
     await remove(e.table, e.key, [b.id]);
     await log(who, "delete", b.entity, b.id, row, null);
+    return json({ ok: true, trashIds: [t.id] }); // the page offers "Undo" for 10 seconds with these
+  }
+  /* bulk delete (leads): every lead goes to Trash; "Undo" restores them all */
+  if (b.action === "delete.many" && b.entity === "lead" && Array.isArray(b.ids) && b.ids.length) {
+    const trashIds: string[] = [];
+    for (const id of b.ids.slice(0, 500).map(String)) {
+      const row = await findOne("leads", "id", id);
+      if (!row) continue;
+      const t = await insert("trash", { entity: "lead", entity_id: id, label: ENTITIES.lead.label(row), data: { ...row }, deleted_by: who });
+      await remove("leads", "id", [id]);
+      await log(who, "delete", "lead", id, row, null);
+      trashIds.push(String(t.id));
+    }
+    return json({ ok: true, trashIds });
+  }
+  /* referral codes: edit the referrer, switch a code off / on */
+  if (b.action === "code.update" && b.code && b.patch) {
+    const c = await findOne("referral_codes", "code", b.code);
+    if (!c) return deny("Code not found.", 404);
+    const patch: Row = {};
+    if (b.patch.referrer_name !== undefined) patch.referrer_name = str(b.patch.referrer_name, 80) || c.referrer_name;
+    if (b.patch.referrer_whatsapp !== undefined) { const w = phone(b.patch.referrer_whatsapp); if (w.length !== 10) return deny("Enter a 10-digit WhatsApp number.", 400); patch.referrer_whatsapp = w; }
+    try { await update("referral_codes", "code", b.code, patch); } catch { return deny("Couldn't save: another code already uses that WhatsApp number.", 409); }
+    await log(who, "edit", "code", b.code, { referrer_name: c.referrer_name, referrer_whatsapp: c.referrer_whatsapp }, patch);
+    return ok();
+  }
+  if (b.action === "code.active" && b.code) {
+    const off = await inactiveCodes();
+    if (b.active) off.delete(b.code); else off.add(b.code);
+    await upsert("app_settings", { key: "inactive_codes", value: [...off].join(",") }, "key");
+    await log(who, "edit", "code", b.code, null, { active: !!b.active });
     return ok();
   }
   if (b.action === "trash.restore" && b.id) {

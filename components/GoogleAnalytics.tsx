@@ -5,7 +5,10 @@
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
-const ID = (process.env.NEXT_PUBLIC_GA_ID || "").trim();
+/* GA4 Measurement ID only ("G-XXXXXXX"). Anything else (a GTM container "GTM-…", an old "UA-…" id) is ignored.
+   The script is Google's GA4 tag (gtag.js); no Google Tag Manager container is used. */
+const RAW = (process.env.NEXT_PUBLIC_GA_ID || "").trim();
+const ID = /^G-[A-Z0-9]{4,}$/i.test(RAW) ? RAW.toUpperCase() : "";
 type W = Window & { dataLayer?: unknown[]; gtag?: (...a: unknown[]) => void };
 
 /* the queue exists from the start, so events sent before the script arrives (a Lead, a first ViewContent) are kept */

@@ -66,6 +66,7 @@ function Panel({ s, onBack }: { s: Service; onBack: () => void }) {
                 <span className="svc-tick" aria-hidden="true" />
                 <span className="svc-chip-name">{o.name}</span>
                 <span className="svc-chip-price">{o.price === null ? "Custom quote" : `${inr(o.price)}${unitLabel(o.unit)}`}</span>
+                {n > 0 && <span className="svc-chip-rm" aria-hidden="true"><span className="sel-rm">Remove</span><span className="sel-x">×</span></span>}
               </button>
               {n > 0 && (
                 <div className="svc-chip-more">
@@ -94,8 +95,9 @@ function Panel({ s, onBack }: { s: Service; onBack: () => void }) {
               <ul className="svc-extras">
                 {s.extras.map((x) => (
                   <li key={x.id}>
-                    <button type="button" aria-pressed={!!sel.extras[x.id]} className="svc-extra" onClick={() => toggleExtra(x.id)}>
-                      {x.name} <b>+{inr(x.price)}{x.monthly ? "/month" : ""}</b>
+                    <button type="button" aria-pressed={!!sel.extras[x.id]} className="svc-extra sel-btn" onClick={() => toggleExtra(x.id)}>
+                      <span className="sel-on">{sel.extras[x.id] ? "✓ " : ""}{x.name} <b>+{inr(x.price)}{x.monthly ? "/month" : ""}</b></span>
+                      {sel.extras[x.id] && <><span className="sel-rm">Remove {x.name}</span><span className="sel-x" aria-hidden="true">×</span></>}
                     </button>
                   </li>
                 ))}

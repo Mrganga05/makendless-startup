@@ -244,4 +244,16 @@ drop policy if exists "admins manage settings" on public.app_settings;
 drop function if exists public.is_team_member();
 drop function if exists public.is_team_admin();
 
+-- ---------- owner only (2026-12-08) ----------
+-- Only the website's server reaches these tables (with the service role key, kept in Vercel), and the server lets in
+-- one account: makendlessofficial@gmail.com (data/owner.ts). In the database itself, every table has RLS on and NO
+-- policies, so the public (anon) key and any other logged-in Supabase user get nothing. To make that explicit:
+revoke all on all tables in schema public from anon, authenticated;
+revoke all on all sequences in schema public from anon, authenticated;
+alter default privileges in schema public revoke all on tables from anon, authenticated;
+-- the only team row is the owner
+delete from public.team_members where lower(email) <> 'makendlessofficial@gmail.com';
+insert into public.team_members (email, name, role, active) values ('makendlessofficial@gmail.com', 'MAKENDLESS', 'Admin', true)
+  on conflict (email) do update set role = 'Admin', active = true;
+
 select 'MAKENDLESS database is ready' as result;

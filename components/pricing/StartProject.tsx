@@ -1,5 +1,5 @@
 "use client";
-import SuccessNext from "../SuccessNext";
+import SuccessScreen from "../SuccessScreen";
 /* Final "Start a project" page: selection, savings, total, requirements, combined checklist, form, payment terms. */
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -14,7 +14,7 @@ type CodeState = "" | "checking" | "valid" | "invalid" | "own" | "used";
 const CODE_MSG: Record<string, string> = { valid: `✓ ${inr(REFERRAL.discount)} off applied`, invalid: "This code isn't valid.", own: "You can't use your own referral code.", used: "This WhatsApp number has already used a referral discount." };
 
 export default function StartProject() {
-  const { sel, ready, ref, setRef, clear } = useSelection();
+  const { sel, ready, ref, setRef, reset, openDrawer, removeItem, removeExtra, removeCombo } = useSelection();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
@@ -24,7 +24,7 @@ export default function StartProject() {
   const [hp, setHp] = useState("");
   const [errors, setErrors] = useState<{ name?: string; phone?: string }>({});
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "failed">("idle");
-  const [done, setDone] = useState<{ name: string; code: string | null } | null>(null);
+  const [done, setDone] = useState<{ name: string; code: string | null; ref: string; rows: ReturnType<typeof estimate>["rows"]; totalText: string } | null>(null);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => { if (ready && ref?.code && !code) setCode(ref.code); }, [ready, ref, code]);
@@ -51,11 +51,11 @@ export default function StartProject() {
   const reqs = Object.entries(sel.reqs).filter(([id, t]) => SERVICES[id] && t.trim());
   /* Prices live on the studio pages: one studio selected -> its page, both or none -> the Services page. */
   const inStudios = Array.from(new Set(est.lines.map((l) => OPTIONS[l.id].service.studio)));
-  const editHref = inStudios.length === 1 ? `/${inStudios[0]}#services` : "/studios";
+  void inStudios;
 
   const summary = () => [
     `Hi MAKENDLESS, I'd like to start a project.`, `Name: ${name}`, `WhatsApp: ${phone}`,
-    ...est.lines.map((l) => `• ${l.name}${l.qty > 1 ? ` × ${l.qty}` : ""}`), ...est.extras.map((x) => `+ ${x.name}`),
+    ...est.lines.map((l) => `• ${l.name}${l.qty > 1 ? ` × ${l.qty}` : ""}`), ...(est.comboLine ? [`• ${est.comboLine.name}`] : []), ...est.extras.map((x) => `+ ${x.name}`),
     `Total: ${est.totalText}`, codeState === "valid" ? `Referral code: ${normalizeCode(code)}` : "",
     ...reqs.map(([id, t]) => `${SERVICES[id].name}: ${t}`), footage ? `Link: ${footage}` : "", notes,
   ].filter(Boolean).join("\n");
@@ -73,12 +73,12 @@ export default function StartProject() {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ source: "services", selection: sel, name, whatsapp: phone, referralCode: codeState === "valid" ? normalizeCode(code) : "", footageLink: hasCreate ? footage : "", notes, page: document.referrer || "", hp }),
       });
-      const d = (await r.json()) as { ok: boolean; referralApplied?: boolean; code?: string | null };
+      const d = (await r.json()) as { ok: boolean; referralApplied?: boolean; code?: string | null; ref?: string };
       if (!r.ok || !d.ok) throw new Error("save failed");
-      setDone({ name: name.trim().split(/\s+/)[0], code: d.referralApplied ? d.code ?? null : null });
+      setDone({ name: name.trim(), code: d.referralApplied ? d.code ?? null : null, ref: d.ref || "", rows: est.rows, totalText: est.totalText });
       setStatus("done");
       trackPixel("Lead");
-      clear(); setRef(null);
+      reset(); setRef(null);
       window.scrollTo({ top: 0 });
     } catch {
       setStatus("failed");
@@ -87,11 +87,13 @@ export default function StartProject() {
 
   if (status === "done" && done) {
     return (
-      <div className="svc-thanks" role="status">
-        <p className="text-[clamp(1.6rem,5vw,2.6rem)] font-extrabold leading-tight">Thanks, {done.name}! We'll message you on WhatsApp within 24 hours.</p>
-        {done.code && <p className="mt-4 text-lg font-bold text-[color:var(--success)]">Referral code {done.code} applied: {inr(REFERRAL.discount)} off.</p>}
-        <SuccessNext />
-      </div>
+      <SuccessScreen name={done.name} reference={done.ref} title="Your selection">
+        <ul className="done-list">
+          {done.rows.map((r) => <li key={r.key}><span>{r.label}{r.qty && r.qty > 1 ? ` × ${r.qty}` : ""}</span><span>{r.amount === null ? "Custom quote" : `${r.amount < 0 ? "−" : ""}${inr(Math.abs(r.amount))}${r.monthly ? "/month" : ""}`}</span></li>)}
+        </ul>
+        {done.code && <p className="mt-2 text-sm text-muted-dark">Referral code {done.code} applied.</p>}
+        <p className="done-total"><span>Total</span><span>{done.totalText}</span></p>
+      </SuccessScreen>
     );
   }
 
@@ -103,7 +105,7 @@ export default function StartProject() {
         <section aria-labelledby="sp-sel" className="svc-box" data-empty={ready && est.count === 0 ? "true" : undefined}>
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 id="sp-sel" className="svc-h2">Your selection</h2>
-            <Link href={editHref} className="for-link text-sm">Edit selection</Link>
+            {est.count > 0 && <button type="button" className="for-link min-h-11 text-sm" onClick={openDrawer}>Edit selection</button>}
           </div>
           {/* before the saved selection is read, the empty state already holds its place (hidden), so nothing below jumps */}
           {!ready || est.count === 0 ? (
@@ -117,33 +119,24 @@ export default function StartProject() {
             </div>
           ) : (
             <ul className="svc-lines">
-              {est.lines.map((l) => (
-                <li key={l.id}>
-                  <span><b>{l.name}</b>{l.qty > 1 && ` × ${l.qty}`}<small>{l.service} · ⏱ {l.delivery}</small></span>
-                  <span className="tabular-nums">{l.price === null ? "Custom quote" : `${inr(l.total)}${l.unit === "month" ? "/month" : ""}`}{l.qty > 1 && l.price !== null && <small>{inr(l.price)}{unitLabel(l.unit)}</small>}</span>
+              {/* every row of the selection, each removable (with Undo); discounts are named and explained in data/pricing.ts */}
+              {est.rows.map((r) => (
+                <li key={r.key} className={r.kind === "extra" ? "svc-line-extra" : r.kind === "discount" ? "svc-line-discount" : undefined}>
+                  <span><b>{r.label}</b>{r.qty && r.qty > 1 ? ` × ${r.qty}` : ""}{r.sub && <small>{r.sub}{r.kind === "item" ? ` · ⏱ ${OPTIONS[r.key]?.delivery ?? ""}` : ""}</small>}</span>
+                  <span className="svc-line-end">
+                    <span className="tabular-nums">{r.amount === null ? "Custom quote" : `${r.amount < 0 ? "−" : ""}${inr(Math.abs(r.amount))}${r.monthly ? "/month" : ""}`}{r.kind === "item" && r.qty && r.qty > 1 && OPTIONS[r.key]?.price != null && <small>{inr(OPTIONS[r.key].price ?? 0)}{unitLabel(OPTIONS[r.key].unit)}</small>}</span>
+                    {r.kind !== "discount" && <button type="button" className="sel-row-x" aria-label={`Remove ${r.label}`} onClick={() => (r.kind === "combo" ? removeCombo() : r.kind === "extra" ? removeExtra(r.key.slice(6)) : removeItem(r.key))}>×</button>}
+                  </span>
                 </li>
-              ))}
-              {est.extras.map((x) => (
-                <li key={x.id} className="svc-line-extra"><span>+ {x.name}<small>{x.service}</small></span><span className="tabular-nums">+{inr(x.price)}{x.monthly ? "/month" : ""}</span></li>
               ))}
             </ul>
           )}
         </section>
 
-        {/* 2. savings + 3. total */}
+        {/* 2. total (the sum of the rows above) */}
         {est.count > 0 && (
           <section aria-labelledby="sp-total" className="svc-box">
-            {(est.combo || est.videoDiscount > 0 || est.referralDiscount > 0) && (
-              <>
-                <h2 className="svc-h2">Savings</h2>
-                <ul className="svc-savings">
-                  {est.combo && <li><b>{est.combo.name} applied</b> ({est.combo.inside}): you save {inr(est.combo.save)}</li>}
-                  {est.videoDiscount > 0 && <li>Video discount ({est.videoPct}% off): −{inr(est.videoDiscount)}</li>}
-                  {est.referralDiscount > 0 && <li>Referral discount −{inr(est.referralDiscount)}</li>}
-                </ul>
-              </>
-            )}
-            <h2 id="sp-total" className="svc-h2 mt-5">Your total</h2>
+            <h2 id="sp-total" className="svc-h2">Your total</h2>
             <p className="svc-total">{est.totalText}</p>
             <p className="mt-1 font-bold">Est. delivery: {est.delivery}</p>
             <p className="svc-note mt-2">{COPY.delivery}</p>
