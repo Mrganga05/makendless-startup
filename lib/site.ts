@@ -1,7 +1,7 @@
 /** Site-wide constants. Real values the owner has not supplied are left empty and listed in TODO-FOR-OWNER.md. */
 export const SITE_NAME = "MAKENDLESS";
 export const SITE_TAGLINE = "Creative & Technology Studio";
-export const SITE_DESCRIPTION = "We make ideas impossible to ignore. Video editing, websites, automation and AI for creators and businesses. Digital marketing: Beta - taking first clients.";
+export const SITE_DESCRIPTION = "We make ideas impossible to ignore. Video editing, websites, automation and AI for creators and businesses. Digital marketing: Beta · taking first clients.";
 import type { Metadata } from "next";
 import { SETTINGS } from "../data/settings";
 /** Page metadata where og:title always equals the page's own <title> ("<title> | MAKENDLESS").
@@ -19,6 +19,6 @@ export function pageMeta(title: string, description: string, path: string, extra
 export const SITE_URL = SETTINGS.siteUrl;
 /** Verified inquiry email. Empty until the owner confirms one (TODO-FOR-OWNER). Never invent it. */
 export const CONTACT_EMAIL = SETTINGS.email;
-export const ROUTES = ["", "/studios", "/work", "/create", "/build", "/grow", "/about", "/faq", "/contact", "/privacy", "/terms", "/refer"] as const;
-export const HOME_TITLE = "MAKENDLESS | Video Editing, Websites & Digital Marketing";
+export const ROUTES = ["", "/studios", "/work", "/create", "/build", "/grow", "/about", "/faq", "/contact", "/privacy", "/terms", "/refer", "/start-project"] as const;
+export const HOME_TITLE = "MAKENDLESS | Video editing, websites & digital marketing";
 export const HOME_DESCRIPTION = "Video editing, websites and digital marketing for shops, creators, startups and online stores in India. Also WhatsApp automation and AI assistants. One team, fixed prices.";

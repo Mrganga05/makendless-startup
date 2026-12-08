@@ -75,7 +75,7 @@ export const faqGroups: { title: string; items: Faq[] }[] = [
   ] },
   { title: "Support", items: [
     { q: "Do you offer ongoing support?", a: `Yes. Website Care is an add-on at {websiteCare}/month, and monthly care plans are available for Workflow Automation and AI Assistant. For videos, the Monthly 12 Reels plan and the Creator Pack cover regular editing.` },
-    { q: "Is digital marketing available?", a: "Yes. Digital marketing (GROW) is in Beta - taking first clients. Plans have fixed monthly prices shown on the GROW page, paid monthly in advance. Ad spend is paid separately to Meta/Google, and you can cancel any month." },
+    { q: "Is digital marketing available?", a: "Yes. Digital marketing (GROW) is in Beta · taking first clients. Plans have fixed monthly prices shown on the GROW page, paid monthly in advance. Ad spend is paid separately to Meta/Google, and you can cancel any month." },
   ] },
 ];
 

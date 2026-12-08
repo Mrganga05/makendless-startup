@@ -18,8 +18,8 @@ const TURN_MS = 8000;
 
 const THEMES = [
   { color: T.cyan, note: "I recorded a one hour podcast. I need reels from it.", tag: "Real clip, real edit", strip: "Real projects", still: "/home/hx-create.webp", film: ["podcast-to-reel", "documentary", "hook-retention", "fast-paced", "minimal"] },
-  { color: T.violet, note: "Our products are only on WhatsApp. We need a proper website.", tag: "Real client website", strip: "Real websites", still: "/home/hx-build.webp", film: ["sevenhills", "studio", "makendless", "sevenhills", "studio", "makendless"] },
-  { color: T.lavender, note: "Small café near the bus stand. We want table bookings.", tag: "Sample ad", strip: "Reels we made", still: "/home/hx-grow.webp", film: ["fast-paced", "minimal", "hook-retention", "documentary"] },
+  { color: T.violet, note: "Our products are only on WhatsApp. We need a proper website.", tag: "Real client website", strip: "Real client website", still: "/home/hx-build.webp", film: ["sevenhills", "studio", "makendless", "sevenhills", "studio", "makendless"] },
+  { color: T.lavender, note: "Small café near the bus stand. We want table bookings.", tag: "Sample ad", strip: "Sample ad", still: "/home/hx-grow.webp", film: ["fast-paced", "minimal", "hook-retention", "documentary"] },
 ] as const;
 
 export type HeroCard = { id: StudioId; verb: string; name: string; href: string; beta: boolean; from?: string; services: { name: string; from?: string }[] };

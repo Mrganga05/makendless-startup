@@ -4,6 +4,7 @@
  * Local testing without Supabase: a JSON file in .data/ (only outside production, or with MK_DEV_STORE=1).
  */
 import { randomUUID } from "node:crypto";
+import { OWNER } from "../data/owner";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 
@@ -45,7 +46,7 @@ const UNIQUE: Record<Table, string[][]> = {
 type Db = Record<Table, Row[]>;
 async function load(): Promise<Db> {
   try { const d = JSON.parse(await fs.readFile(FILE, "utf8")) as Db; for (const t of Object.keys(UNIQUE) as Table[]) d[t] ??= []; return d; } catch {
-    return { projects: [], payments: [], expenses: [], trash: [], activity_log: [], backups: [], site_content: [], leads: [], referral_codes: [], referral_uses: [], waitlist: [], team_members: [{ email: "makendlessofficial@gmail.com", name: "MAKENDLESS", role: "Admin", active: true }], app_settings: [{ key: "alert_email", value: "makendlessofficial@gmail.com" }] };
+    return { projects: [], payments: [], expenses: [], trash: [], activity_log: [], backups: [], site_content: [], leads: [], referral_codes: [], referral_uses: [], waitlist: [], team_members: [{ email: OWNER.email, name: "MAKENDLESS", role: "Admin", active: true }], app_settings: [{ key: "alert_email", value: "makendlessofficial@gmail.com" }] };
   }
 }
 async function save(db: Db) { await fs.mkdir(path.dirname(FILE), { recursive: true }); await fs.writeFile(FILE, JSON.stringify(db, null, 2)); }

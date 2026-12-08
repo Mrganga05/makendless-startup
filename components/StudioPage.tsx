@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { GROW_PRICING, GROW_STATUS, cardPriceText, servicesOf, startingFrom, studios, type StudioId, type StudioKey } from "../data/pricing";
 import { inr } from "../lib/pricing";
+import { SETTINGS, whatsappTo } from "../data/settings";
 import { hasScene } from "./home/serviceIds";
 import ServiceWork from "./home/ServiceWork";
 import { processFor } from "../data/process";
@@ -17,7 +18,7 @@ import { Arrow, BetaBadge, ButtonLink, DemoCaption, Eyebrow, KineticHeading, Rev
 const LOOK: Record<StudioId, { text: string; dot: string; ring: string; heroBg: string; stage: string; chip: string }> = {
   create: { text: "text-create", dot: "bg-create", ring: "ring-create/40", heroBg: "radial-gradient(55% 60% at 80% 40%, color-mix(in srgb, var(--cyan) 15%, transparent), transparent 70%)", stage: "bg-[var(--navy-900)]", chip: "bg-create/15 text-create" },
   build: { text: "text-build", dot: "bg-build", ring: "ring-build/40", heroBg: "radial-gradient(55% 60% at 80% 40%, color-mix(in srgb, var(--violet) 15%, transparent), transparent 70%)", stage: "bg-[color-mix(in_srgb,_var(--violet)_50%,_var(--navy-900))]", chip: "bg-build/15 text-violet" },
-  grow: { text: "text-grow", dot: "bg-grow", ring: "ring-grow/40", heroBg: "radial-gradient(55% 60% at 80% 40%, color-mix(in srgb, var(--lavender) 15%, transparent), transparent 70%)", stage: "bg-[var(--cyan)]", chip: "bg-grow/25 text-grow" },
+  grow: { text: "text-grow", dot: "bg-grow", ring: "ring-grow/40", heroBg: "radial-gradient(55% 60% at 80% 40%, color-mix(in srgb, var(--lavender) 15%, transparent), transparent 70%)", stage: "bg-[image:var(--grad-grow)]", chip: "bg-grow/25 text-grow" },
 };
 
 export function StudioWorld({ id, className = "" }: { id: StudioId; className?: string }) {
@@ -192,8 +193,9 @@ export default function StudioPage({ id }: { id: StudioId }) {
               {beta ? "Tell us about your business and we'll reply on WhatsApp with a plan and the monthly price." : "Tell us what you're building, or pick your services and see the price and delivery time straight away."}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink href={beta ? interested : "/start-project"} tone="light">{beta ? "I'm interested" : "Start a project"} <Arrow /></ButtonLink>
-              {!beta && <a href="#services" className="inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-ink/25 px-6 py-3 text-[15px] font-bold text-dark transition duration-200 hover:border-ink hover:bg-ink/5 active:scale-[.96]">See prices</a>}
+              {/* the same two ways to start on every studio page */}
+              <ButtonLink href={beta ? interested : "/start-project"} tone="light">Start a project <Arrow /></ButtonLink>
+              {whatsappTo(SETTINGS.whatsappMessage) && <a href={whatsappTo(SETTINGS.whatsappMessage)} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-light">Chat on WhatsApp</a>}
             </div>
           </div>
           <div>
@@ -204,7 +206,7 @@ export default function StudioPage({ id }: { id: StudioId }) {
                   <Link href={o.href} className="group flex min-h-16 items-center justify-between gap-4 py-3">
                     <span>
                       <span className={`text-xs font-extrabold tracking-[0.3em] ${o.id === "create" ? "text-[color:var(--cyan-ink)]" : o.id === "build" ? "text-violet" : "text-[color:var(--lavender-ink)]"}`}>{o.verb}</span>
-                      <span className="block text-xl font-extrabold">{o.name}{o.beta && <span className="ml-2 align-middle text-[11px] font-bold uppercase tracking-widest text-violet">Beta</span>}</span>
+                      <span className="block text-xl font-extrabold">{o.name}{o.beta && <>{" "}<span className="ml-1 align-middle text-[11px] font-bold uppercase tracking-widest text-violet">Beta</span></>}</span>
                     </span>
                     <Arrow className="transition-transform group-hover:translate-x-1" />
                   </Link>

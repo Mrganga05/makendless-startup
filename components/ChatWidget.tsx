@@ -26,6 +26,8 @@ export default function ChatWidget() {
     window.addEventListener("mk:open-chat", onOpen);
     return () => window.removeEventListener("mk:open-chat", onOpen);
   }, []);
+  /* the phone contact button hides while the chat window is open */
+  useEffect(() => { document.documentElement.toggleAttribute("data-chat-open", open); }, [open]);
   /* Give focus back to the chat button when the window closes. */
   useEffect(() => {
     if (!open && wasOpen.current) fab.current?.focus();

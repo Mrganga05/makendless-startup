@@ -5,8 +5,10 @@ import { ButtonLink } from "../../components/ui";
 import { LegalSections, type LegalSection } from "../../components/Prose";
 import { NUMBERS as N, OWNER as O } from "../../data/owner";
 import { pageMeta } from "../../lib/site";
+import { REFERRAL } from "../../data/pricing";
+import { inr } from "../../lib/pricing";
 
-export const metadata: Metadata = pageMeta("Terms of Service", "The MAKENDLESS terms: fixed prices, payment, delivery, revisions, refunds, referrals and ownership of your work.", "/terms", { keywords: ["MAKENDLESS terms of service", "payment terms", "revisions", "refunds", "ownership"] });
+export const metadata: Metadata = pageMeta("Terms of service", "The MAKENDLESS terms: fixed prices, payment, delivery, revisions, refunds, referrals and ownership of your work.", "/terms", { keywords: ["MAKENDLESS terms of service", "payment terms", "revisions", "refunds", "ownership"] });
 
 const lead = "These terms apply when you use the MAKENDLESS website or hire us for any service. By starting a project with us, you agree to them.";
 
@@ -67,8 +69,8 @@ const sections: LegalSection[] = [
     { h: "Referral program" },
     [
       "Every referrer gets a unique code and link.",
-      "A new client using a valid code gets ₹500 off their first order of ₹2,000 or more.",
-      "The referrer gets ₹500 off their next order once the new client has paid.",
+      `A new client using a valid code gets ${inr(REFERRAL.discount)} off their first order of ${inr(REFERRAL.minTotal)} or more.`,
+      `The referrer gets ${inr(REFERRAL.credit)} off their next order once the new client has paid.`,
       "You can't use your own code. Each new client can receive one referral discount.",
       "Credits have no cash value and cannot be exchanged for money.",
       `We may change or end the referral program at any time. Credits already earned stay valid for ${N.creditMonths} months.`,
@@ -99,7 +101,7 @@ const sections: LegalSection[] = [
 export default async function Page() {
   await loadContent();
   return (
-    <PageShell eyebrow="Legal" title="Terms of" accent="Service." intro={`Last updated: ${O.lastUpdated}`} light>
+    <PageShell eyebrow="Legal" title="Terms of" accent="service." intro={`Last updated: ${O.lastUpdated}`} light>
       <div className="grid gap-10 lg:grid-cols-[1.4fr_1fr]">
         <aside className="h-fit rounded-[1.75rem] bg-white p-7 ring-1 ring-line lg:sticky lg:top-24 lg:order-last">
           <h2 className="text-lg font-extrabold text-dark">Contents</h2>

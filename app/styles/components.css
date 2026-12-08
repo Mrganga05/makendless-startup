@@ -26,8 +26,7 @@
 .stu-panel, .h3 .stu-panel { --r: var(--radius-card); }
 .stu-gate, .h3 .stu-gate, .hx .stu-gate, .hx .stu-item::before { border-radius: var(--radius-card); }
 .stu-gate:focus-visible { border-radius: calc(var(--radius-card) + 4px); }
-.mk-chat, .for-studio, .for-live, .for-doc, .for-summary, .for-fail, .for-hero-notice, .for-essentials-light, .pac-tabs, .pac-sheet, .pro-vig, .svc-card, .svc-bar-in, .svc-combo, .svc-refer-card,
-.svc-box, .svc-form, .svc-thanks, .svc-refer, .reel, .site-stage, .sw-open, .sol-stage { border-radius: var(--radius-card); }
+.mk-chat, .for-studio, .for-live, .for-doc, .for-summary, .for-fail, .for-hero-notice, .for-essentials-light, .pac-sheet, .svc-card, .svc-bar-in, .svc-combo, .svc-refer-card, .svc-box, .svc-form, .svc-thanks, .svc-refer, .reel, .site-stage, .sw-open, .sol-stage { border-radius: var(--radius-card); }
 .svc-card, .svc-box, .svc-form, .svc-combo, .svc-refer-card, .svc-thanks, .for-summary, .for-live, .for-doc { padding: var(--pad-card); }
 .reel, .site-stage, .stu-panel, .mk-chat, .svc-refer { outline: 1px solid var(--line); outline-offset: -1px; }
 
@@ -54,7 +53,7 @@ main section:is(.px-4, .px-5):not(section section) { padding-inline: var(--pad-x
 main section:not(.hx) :is(h1, h2) + p { margin-top: var(--gap-intro); }
 main section:not(.hx) :is(h1, h2) + p + :is(ul, ol, div):not(:has(> :is(a, button))),
 main section:not(.hx) :is(h1, h2) + :is(ul, ol, .grid) { margin-top: var(--gap-content); }
-main section :is(.grid.gap-4, .grid.gap-5, .grid.gap-6), .pkgs-grid, .pro-compact, .svc-cards, .svc-combos, .trust-list { gap: var(--gap-grid); }
+main section :is(.grid.gap-4, .grid.gap-5, .grid.gap-6), .pro-compact, .svc-cards, .svc-combos, .trust-list { gap: var(--gap-grid); }
 /* two sections in a row on the same background never blend: a 1px line between them */
 main section[data-tone="dark"] + section[data-tone="dark"]:not(.refer-strip),
 main > section[data-tone="dark"] + div > section[data-tone="dark"]:first-child,
@@ -86,9 +85,9 @@ footer[data-tone] { padding-bottom: calc(2.5rem + 3rem + .75rem + 3rem + 1rem + 
 .slider-list, .slider-item { position: relative; }
 
 /* ---- hero studio cards: BUILD shows three bullets like CREATE and GROW ---- */
-.h3 .stu-build .stu-svc { display: grid; gap: 1px; }
-.h3 .stu-build .stu-svc li { display: flex; }
-.h3 .stu-build .stu-svc li::before { border-radius: 50%; background: var(--white); box-shadow: none; }
+.h3 .stu-svc li::after { content: none !important; }
+.h3 .stu-svc li::before { content: "" !important; width: 6px; height: 6px; border-radius: 50%; background: var(--acc); box-shadow: none; transform: translateY(-1px); }
+@media (min-width: 640px) { .h3 .stu-svc { display: grid; gap: 1px; } .h3 .stu-svc li { display: flex; } }
 
 /* ---- phones: card text at least 13px; the Beta tag sits under the GROW name, never on it ---- */
 @media (max-width: 639px) {
@@ -140,21 +139,8 @@ footer[data-tone] { padding-bottom: calc(2.5rem + 3rem + .75rem + 3rem + 1rem + 
 .quote-card { border-radius: var(--radius-card); padding: var(--pad-card); background: var(--white); border: 1px solid var(--line-light); }
 
 /* ---- popular packages ---- */
-.pkgs-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 2rem; }
-@media (max-width: 1023px) { .pkgs-grid { grid-template-columns: minmax(0, 1fr); } }
-.pkgs-card { display: flex; flex-direction: column; border-radius: var(--radius-card); padding: var(--pad-card); border: 1px solid var(--line); background: var(--navy-700); }
-.pkgs-create { background: var(--grad-create); } .pkgs-build { background: var(--grad-build); } .pkgs-grow { background: var(--grad-grow); }
-.pkgs-verb { display: flex; align-items: center; gap: .5rem; font-size: 1.35rem; font-weight: 900; letter-spacing: .02em; }
-.pkgs-create .pkgs-verb { color: var(--cyan); } .pkgs-build .pkgs-verb, .pkgs-grow .pkgs-verb { color: var(--white); }
-.pkgs-name { margin-top: .2rem; font-size: 1.05rem; font-weight: 700; }
-.pkgs-price { margin-top: .9rem; font-size: 1rem; color: color-mix(in srgb, var(--white) 85%, transparent); } .pkgs-price b { color: var(--white); font-size: 1.35rem; font-weight: 900; }
-.pkgs-items { margin-top: .9rem; display: grid; gap: .3rem; font-size: .9375rem; color: color-mix(in srgb, var(--white) 88%, transparent); }
-.pkgs-items li::before { content: ""; display: inline-block; width: .4rem; height: .4rem; margin-right: .55rem; border-radius: 50%; background: currentColor; vertical-align: middle; }
-.pkgs-link { margin-top: auto; padding-top: 1.1rem; display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; font-weight: 600; color: var(--white); }
-.pkgs-link:hover { text-decoration: underline; text-underline-offset: 4px; }
 .pkgs-foot { margin-top: 1.5rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
 .pkgs-combo { max-width: 46rem; color: var(--muted-dark); line-height: 1.5; } .pkgs-combo b { color: var(--white); }
-.pkgs-grow .pkgs-items, .pkgs-grow .pkgs-price { text-shadow: 0 1px 2px color-mix(in srgb, var(--navy-900) 35%, transparent); }
 
 /* ---- referral strip between the final call to action and the footer ---- */
 .refer-strip { padding-block: 1.25rem; }
@@ -172,10 +158,69 @@ footer[data-tone] { padding-bottom: calc(2.5rem + 3rem + .75rem + 3rem + 1rem + 
   .pro-card { display: grid; grid-template-columns: 2rem minmax(0, 1fr); column-gap: .9rem; border: 0; border-bottom: 1px solid var(--line-light); border-radius: 0; background: transparent; padding: 1rem 0; }
   .pro-card .pro-num { grid-row: span 2; } .pro-card .pro-title { margin-top: .2rem; }
 }
-.pkgs-verb .pill { background: var(--navy-700); color: var(--lavender); }
 
 /* spam trap: invisible to people, filled in by bots (the server then refuses the form) */
 .hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 
 /* ---- /start-project: with nothing selected, the empty state is the first thing to act on ---- */
 .svc-box[data-empty="true"] { box-shadow: inset 0 0 0 2px var(--cyan-ink); }
+
+/* ---- "Made for what you're building": same container width and left edge as every other section ---- */
+.sol-root > div { max-width: 80rem; }
+/* its videos: the poster (first frame) shows at once, the video fades in over it once it plays */
+.loop { position: relative; display: block; min-height: 0; overflow: hidden; }
+.mf-phone .loop { position: absolute; inset: 0; }
+.loop > img, .loop > video { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 0; }
+.ms-long .loop > img, .ms-long .loop > video { object-position: 50% 22%; }
+.loop > video { opacity: 0; transition: opacity .45s ease; }
+.loop > video.is-on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .loop > video { transition: none; } }
+
+/* ---- homepage "Popular packages": three combo cards in one row on desktop ---- */
+.pkgs .pkgs-combos { margin-top: var(--gap-content); }
+@media (min-width: 640px) and (max-width: 767px) { .pkgs .pkgs-combos { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 768px) { .pkgs .pkgs-combos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.pkgs .svc-combo { background: var(--light-bg); }
+.pkgs-foot { justify-content: flex-end; }
+
+/* ---- floating contact: below 768px ONE 52px button with a small menu (WhatsApp, assistant); two buttons from 768px ---- */
+.mk-dock { display: none; }
+@media (max-width: 767px) {
+  .wa-float, .mk-chat-fab { display: none !important; }
+  .mk-dock { display: block; position: fixed; z-index: 47; right: calc(1rem + env(safe-area-inset-right, 0px)); bottom: calc(1rem + env(safe-area-inset-bottom, 0px) + var(--svc-bar-h, 0px) + var(--dock-lift, 0px)); transition: opacity .25s ease, transform .25s ease; }
+  .mk-dock-btn { display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: 50%; border: 0; background: var(--grad-brand); color: var(--white); box-shadow: 0 10px 28px -10px color-mix(in srgb, var(--navy-900) 70%, transparent); cursor: pointer; }
+  .mk-dock-btn svg { width: 1.5rem; height: 1.5rem; }
+  .mk-dock-menu { position: absolute; right: 0; bottom: calc(100% + .75rem); display: grid; gap: .5rem; margin: 0; padding: .5rem; list-style: none; min-width: 13.5rem; border-radius: var(--radius-card); background: var(--navy-800); outline: 1px solid var(--line); box-shadow: 0 18px 40px -18px color-mix(in srgb, var(--navy-900) 80%, transparent); }
+  .mk-dock-menu :is(a, button) { display: flex; align-items: center; gap: .65rem; width: 100%; min-height: 2.75rem; padding: 0 .9rem; border: 0; border-radius: .75rem; background: transparent; color: var(--white); font: inherit; font-size: .9375rem; font-weight: 600; text-align: left; cursor: pointer; }
+  .mk-dock-menu :is(a, button):hover, .mk-dock-menu :is(a, button):focus-visible { background: var(--navy-700); }
+  .mk-dock-menu svg { width: 1.25rem; height: 1.25rem; flex: none; }
+  .mk-dock-menu a svg { color: var(--whatsapp); } .mk-dock-menu button svg { color: var(--cyan); }
+  html[data-menu-open] .mk-dock, html[data-chat-open] .mk-dock { display: none; }
+  html:has(.hx:not([data-away])) .mk-dock:not([data-open]) { opacity: 0; transform: translateY(.75rem) scale(.9); pointer-events: none; visibility: hidden; }
+  /* room at the end of every page for one button */
+  footer[data-tone] { padding-bottom: calc(2.5rem + 3.25rem + 1rem + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* ---- /refer: steps, terms and questions ---- */
+@media (min-width: 1024px) { .refer-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.refer-terms { margin-top: var(--gap-intro); display: grid; gap: .75rem; padding: 0; list-style: none; font-size: 1.0625rem; line-height: 1.5; }
+.refer-terms li { display: flex; gap: .75rem; }
+.refer-terms li::before { content: ""; flex: none; width: .5rem; height: .5rem; margin-top: .55em; border-radius: 50%; background: var(--violet); }
+.refer-faq { margin-top: var(--gap-intro); border-top: 1px solid var(--line); }
+.refer-faq details { border-bottom: 1px solid var(--line); }
+.refer-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.5rem; padding-block: .9rem; cursor: pointer; list-style: none; }
+.refer-faq summary::-webkit-details-marker { display: none; }
+.refer-faq summary::after { content: "+"; flex: none; font-size: 1.5rem; line-height: 1; color: var(--cyan); }
+.refer-faq details[open] summary::after { content: "−"; }
+.refer-faq h3 { font-size: 1.0625rem; font-weight: 700; }
+.refer-faq p { padding-bottom: 1.1rem; color: var(--muted-dark); line-height: 1.55; }
+
+/* ---- homepage "Why MAKENDLESS": four short points ---- */
+.why-grid { margin-top: var(--gap-content); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap-grid); padding: 0; list-style: none; }
+@media (max-width: 1023px) { .why-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 639px) { .why-grid { grid-template-columns: minmax(0, 1fr); } }
+.why-card { border-radius: var(--radius-card); padding: var(--pad-card); background: var(--white); border: 1px solid var(--line-light); }
+.why-icon { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: color-mix(in srgb, var(--cyan) 14%, var(--white)); color: var(--cyan-ink); }
+.why-icon svg { width: 1.35rem; height: 1.35rem; }
+.why-card h3 { margin-top: 1rem; font-size: 1.125rem; font-weight: 700; line-height: 1.3; }
+.why-card p { margin-top: .4rem; font-size: .9375rem; line-height: 1.5; color: var(--muted-light); }

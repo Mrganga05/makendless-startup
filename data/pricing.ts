@@ -222,7 +222,7 @@ export interface Studio {
 }
 
 /** The one GROW status, word for word, on every page (owner, 2026-11-28). */
-export const GROW_STATUS = "Beta - taking first clients";
+export const GROW_STATUS = "Beta · taking first clients";
 
 export const studios: Studio[] = [
   {
@@ -239,7 +239,7 @@ export const studios: Studio[] = [
   },
   {
     id: "grow", verb: "GROW", name: "Digital Marketing", href: "/grow", accent: T.lavender, beta: true,
-    tagline: "Ads, social media and local marketing for small businesses. Beta - taking first clients.",
+    tagline: "Ads, social media and local marketing for small businesses. Beta · taking first clients.",
     lead: "Meta & Google ads, social media and local marketing for small businesses in India.",
     planned: [
       { id: "meta-google-ads", title: "Meta & Google Ads", items: ["Campaign setup & monitoring", "Creative coordination", "Campaign reporting"], summary: "Setting up and monitoring ad campaigns on Meta and Google, with the creative coordinated alongside.", forWho: "Businesses that want to advertise online.", price: "₹12,999/month", priceNote: "Meta ads (Facebook, Instagram, WhatsApp). Add Google Ads: +₹6,999/month." },
@@ -294,7 +294,7 @@ export const combos: Combo[] = [
   { id: "launch", name: "Launch Pack", inside: "Business Website + Logo & Intro Animation + 4 Reels & Shorts",
     items: [{ id: "business-website", qty: 1 }, { id: "logo-intro-animation", qty: 1 }, { id: "reels-shorts", qty: 4 }], normal: 12794, price: 10999, save: 1795 },
   { id: "creator", name: "Creator Pack", inside: "4 YouTube Videos + 4 Thumbnail Designs + 8 Reels & Shorts",
-    items: [{ id: "youtube-videos", qty: 4 }, { id: "thumbnail-design", qty: 4 }, { id: "reels-shorts", qty: 8 }], normal: 19184, price: 15999, monthly: true, save: 3185 },
+    items: [{ id: "youtube-videos", qty: 4 }, { id: "thumbnail-design", qty: 4 }, { id: "reels-shorts", qty: 8 }], normal: 19184, price: 15999, monthly: true, save: 3185, tag: "Most popular" },
   { id: "local-business", name: "Local Business Pack", inside: "Booking Website + AI Booking Assistant + 3 months of Website Care",
     items: [{ id: "booking-website", qty: 1 }, { id: "ai-booking-assistant", qty: 1 }, { id: "monthly-maintenance", qty: 1 }], normal: 27495, price: 22999, save: 4496 },
   { id: "ai-business", name: "AI Business Pack", inside: "Business Website + AI Chatbot + WhatsApp Automation",

@@ -1,8 +1,9 @@
 "use client";
+import SuccessNext from "../SuccessNext";
 /* Final "Start a project" page: selection, savings, total, requirements, combined checklist, form, payment terms. */
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { COPY, OPTIONS, SERVICES } from "../../data/pricing";
+import { COPY, OPTIONS, REFERRAL, SERVICES } from "../../data/pricing";
 import { SETTINGS, whatsappTo } from "../../data/settings";
 import { estimate, inr, unitLabel } from "../../lib/pricing";
 import { normalizeCode, normalizePhone } from "../../lib/referral";
@@ -10,7 +11,7 @@ import { useSelection } from "./state";
 import { trackPixel } from "../MetaPixel";
 
 type CodeState = "" | "checking" | "valid" | "invalid" | "own" | "used";
-const CODE_MSG: Record<string, string> = { valid: "✓ ₹500 off applied", invalid: "This code isn't valid.", own: "You can't use your own referral code.", used: "This WhatsApp number has already used a referral discount." };
+const CODE_MSG: Record<string, string> = { valid: `✓ ${inr(REFERRAL.discount)} off applied`, invalid: "This code isn't valid.", own: "You can't use your own referral code.", used: "This WhatsApp number has already used a referral discount." };
 
 export default function StartProject() {
   const { sel, ready, ref, setRef, clear } = useSelection();
@@ -88,8 +89,8 @@ export default function StartProject() {
     return (
       <div className="svc-thanks" role="status">
         <p className="text-[clamp(1.6rem,5vw,2.6rem)] font-extrabold leading-tight">Thanks, {done.name}! We'll message you on WhatsApp within 24 hours.</p>
-        {done.code && <p className="mt-4 text-lg font-bold text-[color:var(--success)]">Referral code {done.code} applied: ₹500 off.</p>}
-        <Link href="/" className="for-btn for-btn-secondary mt-8">Back to home</Link>
+        {done.code && <p className="mt-4 text-lg font-bold text-[color:var(--success)]">Referral code {done.code} applied: {inr(REFERRAL.discount)} off.</p>}
+        <SuccessNext />
       </div>
     );
   }
@@ -211,7 +212,7 @@ export default function StartProject() {
           </div>
         )}
 
-        <p className="text-sm text-muted-dark">We use these details only to reply to you. <Link href="/privacy" className="for-link">Privacy Policy</Link></p>
+        <p className="text-sm text-muted-dark">We use these details only to reply to you. <Link href="/privacy" className="for-link">Privacy policy</Link></p>
         <ul className="svc-terms">{COPY.payment.map((t) => <li key={t}>{t}</li>)}</ul>
       </form>
     </div>

@@ -6,7 +6,7 @@ import { LegalSections, type LegalSection } from "../../components/Prose";
 import { NUMBERS as N, OWNER as O } from "../../data/owner";
 import { pageMeta } from "../../lib/site";
 
-export const metadata: Metadata = pageMeta("Privacy Policy", "What information MAKENDLESS collects, why we collect it, how long we keep it and the choices you have.", "/privacy", { keywords: ["MAKENDLESS privacy policy", "data we collect", "WhatsApp data", "delete my data"] });
+export const metadata: Metadata = pageMeta("Privacy policy", "What information MAKENDLESS collects, why we collect it, how long we keep it and the choices you have.", "/privacy", { keywords: ["MAKENDLESS privacy policy", "data we collect", "WhatsApp data", "delete my data"] });
 
 const lead = `MAKENDLESS ("we", "us") is a creative and technology studio based in India. We edit videos, build websites, set up automation and AI Assistant, and build apps for creators and businesses. This policy explains what information we collect, why, and the choices you have. We follow India's Digital Personal Data Protection Act, 2023.`;
 
@@ -92,7 +92,7 @@ const sections: LegalSection[] = [
 export default async function Page() {
   await loadContent();
   return (
-    <PageShell eyebrow="Legal" title="Privacy" accent="Policy." intro={`Last updated: ${O.privacyUpdated}`} light>
+    <PageShell eyebrow="Legal" title="Privacy" accent="policy." intro={`Last updated: ${O.privacyUpdated}`} light>
       <div className="grid gap-10 lg:grid-cols-[1.4fr_1fr]">
         <LegalSections lead={lead} sections={sections} />
         <aside className="h-fit rounded-[1.75rem] bg-white p-7 ring-1 ring-line lg:sticky lg:top-24">

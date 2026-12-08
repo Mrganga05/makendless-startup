@@ -28,7 +28,7 @@ export const MESSAGE_MIN = 10;
 export const WHO_OPTIONS: { id: string; label: string }[] = [...solutions.map((s) => ({ id: s.id, label: s.label })), { id: "other", label: "Other" }];
 
 export const STUDIO_OPTIONS: { id: StudioChoice; verb: string; name: string; note: string; beta?: boolean }[] = [
-  ...studios.map((s) => ({ id: s.id as StudioChoice, verb: s.verb, name: s.name, note: s.beta ? "Beta - taking first clients" : "", beta: s.beta })),
+  ...studios.map((s) => ({ id: s.id as StudioChoice, verb: s.verb, name: s.name, note: s.beta ? "Beta · taking first clients" : "", beta: s.beta })),
   { id: "unsure", verb: "NOT SURE", name: "Help me choose", note: "" },
 ];
 

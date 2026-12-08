@@ -17,7 +17,7 @@ export default function Footer() {
       <div className="mx-auto grid max-w-7xl gap-10 sm:grid-cols-2 lg:grid-cols-[1.2fr_repeat(3,0.8fr)_1.6fr]">
         <div>
           <Link href="/" className="inline-flex min-h-11 items-center text-[1.35rem]"><Wordmark tagline /><span className="sr-only"> home</span></Link>
-          <p className="mt-5 max-w-xs text-[15px] leading-relaxed text-muted">Creative &amp; Technology Studio. Video editing and website development. Digital marketing (GROW): Beta - taking first clients.</p>
+          <p className="mt-5 max-w-xs text-[15px] leading-relaxed text-muted">Creative &amp; Technology Studio. Video editing and website development. Digital marketing (GROW): Beta · taking first clients.</p>
         </div>
         {cols.map((c) => (
           <nav key={c.title} aria-label={`Footer — ${c.title}`}>

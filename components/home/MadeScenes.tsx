@@ -1,25 +1,33 @@
 "use client";
 /* Right side of "Made for what you're building": what the customer writes to us (pencil handwriting) and what we make of it.
    Real reels and a real client website where we have them; anything invented is marked Example. Styles: app/styles/made.css (.mf-*) */
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { SolutionId } from "../../data/solutions";
 import { T, mixHex, rgbaOf } from "../../lib/tokens";
 
 /** A muted clip that loops only the part from..from+len. Plays while it is on screen; stays on its poster with reduced motion. */
 export function Loop({ src, poster, from = 0, len = 0 }: { src: string; poster?: string; from?: number; len?: number }) {
   const ref = useRef<HTMLVideoElement>(null);
+  const [on, setOn] = useState(false);
   useEffect(() => {
     const v = ref.current; if (!v || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const seek = () => { if (from && v.currentTime < from) v.currentTime = from; };
     const step = () => { if (len && v.currentTime > from + len) v.currentTime = from; };
-    v.addEventListener("loadedmetadata", seek); v.addEventListener("timeupdate", step);
+    const shown = () => setOn(true);
+    v.addEventListener("loadedmetadata", seek); v.addEventListener("timeupdate", step); v.addEventListener("playing", shown);
     const near = new IntersectionObserver(([e]) => { if (e.isIntersecting && !v.getAttribute("src")) { v.src = src; v.preload = "auto"; } }, { rootMargin: "600px 0px" });
     near.observe(v);
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { if (!v.getAttribute("src")) v.src = src; v.play().catch(() => {}); } else v.pause(); }, { threshold: 0.05 });
     io.observe(v);
-    return () => { near.disconnect(); io.disconnect(); v.removeEventListener("loadedmetadata", seek); v.removeEventListener("timeupdate", step); };
+    return () => { near.disconnect(); io.disconnect(); v.removeEventListener("loadedmetadata", seek); v.removeEventListener("timeupdate", step); v.removeEventListener("playing", shown); };
   }, [src, from, len]);
-  return <video ref={ref} poster={poster} muted loop playsInline preload="none" tabIndex={-1} />;
+  /* the poster is a real picture under the video, so the panel is never blank; the video fades in once it plays */
+  return (
+    <span className="loop">
+      {poster && <img src={poster} alt="" width={270} height={480} decoding="async" />}
+      <video ref={ref} poster={poster} muted loop playsInline preload="none" tabIndex={-1} className={on ? "is-on" : undefined} />
+    </span>
+  );
 }
 export const Note = ({ text }: { text: string }) => <><div className="mf-note hand"><span>{text}</span><small>Example request</small></div><svg className="mf-arrow" viewBox="0 0 120 80" aria-hidden="true"><path pathLength={1} d="M8 12C14 52 44 70 100 58" /><path pathLength={1} d="M86 46l16 11-13 15" /></svg></>;
 export const Get = ({ children }: { children: React.ReactNode }) => <p className="mf-get"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7" /></svg><span>{children}</span></p>;

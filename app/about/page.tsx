@@ -11,7 +11,7 @@ export const metadata: Metadata = pageMeta("About", "Who MAKENDLESS is: one stud
 const pillars = [
   { verb: "CREATE", label: "Video Editing", href: "/create", text: "Reels and Shorts, YouTube videos, ads, podcasts, and motion graphics like logo animations, intros and thumbnails." },
   { verb: "BUILD", label: "Websites and Technology", href: "/build", text: "Business websites, online stores, booking websites, WhatsApp automation, AI Assistant, AI software and mobile apps." },
-  { verb: "GROW", label: "Digital Marketing", href: "/grow", text: "Meta ads, social media and local marketing. Beta - taking first clients." },
+  { verb: "GROW", label: "Digital Marketing", href: "/grow", text: "Meta ads, social media and local marketing. Beta · taking first clients." },
 ];
 
 const fair = [
@@ -114,12 +114,12 @@ export default async function Page() {
 
       <section data-tone="dark" className="bg-surface-2 px-5 py-20 text-light md:px-8 md:py-28">
         <div className="mx-auto max-w-7xl">
-          <Eyebrow>How we work</Eyebrow>
+          <h2 className="section-label">How we work</h2>
           <ol className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map((p) => (
               <li key={p.n} className="border-t border-white/15 pt-6">
                 <p className="text-sm font-extrabold tabular-nums tracking-[0.2em] text-aqua-bright">{p.n}</p>
-                <h2 className="mt-3 text-2xl font-extrabold">{p.title}</h2>
+                <h3 className="mt-3 text-2xl font-extrabold">{p.title}</h3>
                 <p className="mt-3 text-[15px] leading-relaxed text-muted">{p.text}</p>
               </li>
             ))}

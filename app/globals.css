@@ -1,6 +1,5 @@
 @import "tailwindcss";
 @import "./styles/tokens.css";
-@import "./styles/hero.css";
 @import "./styles/studios.css";
 @import "./styles/solutions.css";
 @import "./styles/packages.css";
@@ -8,7 +7,6 @@
 @import "./styles/process.css";
 @import "./styles/cta.css";
 @import "./styles/form.css";
-@import "./styles/pages.css";
 @import "./styles/chat.css";
 @import "./styles/work.css";
 @import "./styles/hx.css";
@@ -76,7 +74,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 }
 
 /* ---------- HERO ---------- */
-/* Off screen, every hero animation pauses (the 3D scene stops too: components/Hero3D.tsx frameloop). */
+/* Off screen, every hero animation pauses (the 3D scene stops too: components/home/Scene3D.tsx). */
 [data-hero][data-live="false"], [data-hero][data-live="false"] * { animation-play-state: paused !important; }
 @keyframes hero-sweep { 0% { transform: translateX(-70%) rotate(14deg); } 100% { transform: translateX(190%) rotate(14deg); } }
 @keyframes hero-rise { from { transform: translateY(112%); } to { transform: none; } }

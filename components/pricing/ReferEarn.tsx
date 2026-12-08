@@ -1,24 +1,16 @@
 "use client";
 /* "Refer and earn": a unique code per referrer (same WhatsApp number = same code), share on WhatsApp or copy.
-   Sits inside the Services and prices section on /create and /build, and is its own small section on the homepage. */
+   Used on the /refer page. */
 import Link from "next/link";
+import SuccessNext from "../SuccessNext";
 import { useState } from "react";
 import { COPY, REFERRAL, referralRule } from "../../data/pricing";
 import { trackPixel } from "../MetaPixel";
 import { SETTINGS, whatsappShare } from "../../data/settings";
 import { normalizePhone } from "../../lib/referral";
 
-/** Homepage: "Refer and earn" as its own small section, in the same violet band. */
-export function ReferSection() {
-  return (
-    <section data-tone="dark" className="pac-band bg-violet px-4 py-14 text-light sm:px-6 md:px-8 md:py-20">
-      <div className="mx-auto max-w-7xl"><ReferEarn standalone /></div>
-    </section>
-  );
-}
-
-export default function ReferEarn({ standalone = false }: { standalone?: boolean }) {
-  const Title = standalone ? "h2" : "h3";
+export default function ReferEarn({ standalone = false, titleAs }: { standalone?: boolean; titleAs?: "h1" | "h2" | "h3" }) {
+  const Title = titleAs ?? (standalone ? "h2" : "h3");
   const [step, setStep] = useState<"start" | "form" | "done">("start");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -80,7 +72,7 @@ export default function ReferEarn({ standalone = false }: { standalone?: boolean
               <input type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" value={hp} onChange={(e) => setHp(e.target.value)} />
               {err && <p className="for-error text-sm font-semibold" role="alert">{err}</p>}
               <button type="submit" className="for-btn for-btn-primary for-btn-lg" disabled={busy} data-loading={busy}>{busy ? "Creating…" : "Get my referral link"}</button>
-              <p className="text-sm text-muted-dark">We use these details only to reply to you. <Link href="/privacy" className="for-link">Privacy Policy</Link></p>
+              <p className="text-sm text-muted-dark">We use these details only to reply to you. <Link href="/privacy" className="for-link">Privacy policy</Link></p>
             </form>
           )}
           {step === "done" && (
@@ -92,6 +84,7 @@ export default function ReferEarn({ standalone = false }: { standalone?: boolean
                 <a className="for-btn for-btn-primary" href={whatsappShare(COPY.referShare(link))} target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
                 <button type="button" className="for-btn for-btn-secondary" onClick={copy}>{copied ? "✓ Copied" : "Copy link"}</button>
               </div>
+              <SuccessNext note="share your link. We'll message you on WhatsApp within 24 hours." secondary className="mt-2 border-t border-[color:var(--line-light)] pt-5" />
             </div>
           )}
         </div>

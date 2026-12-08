@@ -2,7 +2,8 @@
 /* Floating "Chat on WhatsApp" button (every page except /admin) and the footer social icons.
    Number, message and links come from data/owner.ts via data/settings.ts. */
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
+import { openChat } from "./ChatWidget";
 import { SETTINGS, whatsappTo } from "../data/settings";
 
 const WA = "M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z";
@@ -61,6 +62,35 @@ function useFloatGuard() {
   }, []);
 }
 
+/* Phones and small tablets (below 768px): ONE round button that opens a small menu with both ways to reach us. */
+const CHAT = "M20 12.5a7.5 7.5 0 0 1-11 6.6L4 20l1-4.4A7.5 7.5 0 1 1 20 12.5Z";
+function Dock({ wa }: { wa: string }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: Event) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("pointerdown", away); document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("keydown", esc); };
+  }, [open]);
+  return (
+    <div ref={box} className="mk-dock" data-open={open ? "true" : undefined}>
+      {open && (
+        <ul id="mk-dock-menu" className="mk-dock-menu">
+          <li><a href={wa} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={WA} /></svg>Chat on WhatsApp</a></li>
+          <li><button type="button" onClick={() => { setOpen(false); openChat(); }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={CHAT} /></svg>Ask our assistant</button></li>
+        </ul>
+      )}
+      <button type="button" className="mk-dock-btn" aria-expanded={open} aria-controls="mk-dock-menu" aria-label={open ? "Close contact options" : "Contact us"} onClick={() => setOpen((v) => !v)}>
+        {open
+          ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          : <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={CHAT} /><path d="M9 12.5h.01M12 12.5h.01M15 12.5h.01" /></svg>}
+      </button>
+    </div>
+  );
+}
+
 export default function WhatsAppFloat() {
   const path = usePathname();
   useFloatGuard();
@@ -68,9 +98,12 @@ export default function WhatsAppFloat() {
   /* Hidden on /admin, and on /start-project and /contact (they show WhatsApp already; the button covered form fields). */
   if (!href || /^\/(admin|start-project|contact)(\/|$)/.test(path || "")) return null;
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="wa-float" aria-label="Chat on WhatsApp" title="Chat on WhatsApp">
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={WA} /></svg>
-      <span className="wa-float-label">Chat on WhatsApp</span>
-    </a>
+    <>
+      <a href={href} target="_blank" rel="noopener noreferrer" className="wa-float" aria-label="Chat on WhatsApp" title="Chat on WhatsApp">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={WA} /></svg>
+        <span className="wa-float-label">Chat on WhatsApp</span>
+      </a>
+      <Dock wa={href} />
+    </>
   );
 }

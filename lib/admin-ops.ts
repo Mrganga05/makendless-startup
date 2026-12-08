@@ -1,10 +1,13 @@
 /* SERVER ONLY. Shared helpers for /api/admin and the weekly backup: settings, activity log, trash, backups. */
 import { insert, list, remove, type Row, type Table } from "./db";
+import { OWNER } from "../data/owner";
+import { REFERRAL } from "../data/pricing";
 
-export const OWNER_EMAIL = "makendlessofficial@gmail.com";
+/* contact details live in data/owner.ts only; referral numbers in data/pricing.ts only */
+export const OWNER_EMAIL = OWNER.email;
 export const TRASH_DAYS = 30;
 export const SETTING_DEFAULTS: Record<string, string> = {
-  monthly_target: "100000", whatsapp: "", email: "", referral_reward: "500", referral_min: "2000", alert_email: OWNER_EMAIL,
+  monthly_target: "100000", whatsapp: "", email: "", referral_reward: String(REFERRAL.credit), referral_min: String(REFERRAL.minTotal), alert_email: OWNER_EMAIL,
 };
 
 export async function settingsMap(): Promise<Record<string, string>> {

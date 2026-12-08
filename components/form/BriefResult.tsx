@@ -1,4 +1,5 @@
 "use client";
+import SuccessNext from "../SuccessNext";
 /* Review step of the contact-page Start a project form: check the brief, press "Start a project" to send it. */
 import { useEffect, useRef, useState } from "react";
 import { SETTINGS, whatsappTo } from "../../data/settings";
@@ -56,6 +57,7 @@ export default function BriefResult({ values, text, dateLabel, onEdit, onSend }:
       <div className="for-result max-w-3xl" data-kind="delivered">
         <p className="for-state-tag for-state-ok"><span className="for-state-dot" aria-hidden="true" />Sent</p>
         <h2 ref={heading} tabIndex={-1} className="for-anchor mt-5 text-[clamp(1.7rem,6vw,2.75rem)] font-extrabold leading-[1.08] text-dark outline-none">Thanks, {first}! Our team will message you on WhatsApp within 24 hours.</h2>
+        <SuccessNext />
       </div>
     );
   }

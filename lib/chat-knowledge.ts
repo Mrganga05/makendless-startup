@@ -19,11 +19,11 @@ export function siteKnowledge(): string {
     "MAKENDLESS has exactly three studios:",
     `- CREATE = video editing (${servicesOf("create").map((s) => s.name).join(", ")}). Prices: /create`,
     `- BUILD = websites & technology (${servicesOf("build").map((s) => s.name).join(", ")}). Prices: /build`,
-    "- GROW = digital marketing. Beta - taking first clients. Monthly prices: /grow. To start: the I'm interested button on /grow (opens the form with GROW selected).",
+    "- GROW = digital marketing. Beta · taking first clients. Monthly prices: /grow. To start: the I'm interested button on /grow (opens the form with GROW selected).",
     "All services on one page: /studios. Real work: /work.");
 
   for (const st of studios) {
-    out.push("", `## ${st.verb} — ${st.name}${st.beta ? " (Beta - taking first clients; no results promised)" : ""}`, st.lead, `Page: ${st.href}`);
+    out.push("", `## ${st.verb} — ${st.name}${st.beta ? " (Beta · taking first clients; no results promised)" : ""}`, st.lead, `Page: ${st.href}`);
     if (st.planned?.length) for (const p of st.planned) out.push(`- ${p.title}${p.price ? `: ${p.price}` : ""}. ${p.summary} Includes: ${p.items.join(", ")}.${p.priceNote ? ` ${p.priceNote}` : ""}`);
     if (st.id === "grow") out.push(`- ${GROW_PRICING.combo.title}: ${GROW_PRICING.combo.price}. ${GROW_PRICING.combo.text}`, `Good to know: ${GROW_PRICING.terms.join(" ")}`);
     for (const s of servicesOf(st.id)) {

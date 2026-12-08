@@ -2,7 +2,7 @@
 /* Shared selection (BUILD + CREATE + combos + final page) and the visitor's referral, kept for the visit in sessionStorage. */
 import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { OPTIONS, type Combo } from "../../data/pricing";
+import { OPTIONS, REFERRAL, type Combo } from "../../data/pricing";
 import { EMPTY, estimate, inr, type Selection } from "../../lib/pricing";
 
 type Ref = { code: string; name: string } | null;
@@ -74,7 +74,7 @@ export function SelectionProvider({ children }: { children: React.ReactNode }) {
     <C.Provider value={value}>
       {banner && ref && (
         <div className="svc-invite" role="status">
-          <p>🎁 {ref.name} invited you. You get ₹500 off your first order.</p>
+          <p>🎁 {ref.name} invited you. You get {inr(REFERRAL.discount)} off your first order.</p>
           <button type="button" aria-label="Close" onClick={() => { setBanner(false); write(BANNER_KEY, false); }}>×</button>
         </div>
       )}
